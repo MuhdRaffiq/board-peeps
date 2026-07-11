@@ -1,0 +1,103 @@
+// Board Peeps booking system. Runs on Postgres (Neon) in prod and locally —
+// started on SQLite during early dev; field types avoided SQLite-only
+// quirks throughout, so the only change needed was this datasource block.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum GmName {
+  Aidiel
+  Raffiq
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  REJECTED
+}
+
+enum GameOwner {
+  Aidiel
+  Raffiq
+}
+
+enum GameComplexity {
+  Casual
+  Medium
+  Heavy
+}
+
+model Slot {
+  id               String   @id @default(cuid())
+  day              String // "2026-07-17" | "2026-07-18"
+  startSession     Int // 1..6
+  sessionSpan      Int      @default(1) // 1 for general, 3 for heavy blocks
+  startTime        String // "10:00"
+  endTime          String // "12:00" (or block end for heavy)
+  tableNumber      Int // 1..4
+  gm               GmName
+  isHeavy          Boolean  @default(false)
+  gameTitle        String? // set for heavy slots
+  minPlayers       Int
+  maxPlayers       Int
+  pricePerPersonRM Int
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  bookingItems BookingItem[]
+
+  @@unique([day, tableNumber, startSession])
+  @@index([day])
+}
+
+model Booking {
+  id            String        @id @default(cuid())
+  createdAt     DateTime      @default(now())
+  status        BookingStatus @default(PENDING)
+  customerName  String
+  customerPhone String
+  customerNote  String?
+  photoConsent  Boolean       @default(false)
+  totalPriceRM  Int
+
+  items BookingItem[]
+
+  @@index([status])
+}
+
+model BookingItem {
+  id         String  @id @default(cuid())
+  bookingId  String
+  booking    Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  slotId     String
+  slot       Slot    @relation(fields: [slotId], references: [id])
+  headcount  Int
+  lineTotalRM Int
+
+  @@index([slotId])
+  @@index([bookingId])
+}
+
+model Game {
+  id           String         @id @default(cuid())
+  title        String
+  owner        GameOwner
+  complexity   GameComplexity
+  type         String
+  maxPlayers   Int
+  imageUrl     String?
+  description  String?
+  adminReview  String?
+  adminRating  Int? // 1..10
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  @@unique([title, owner])
+}

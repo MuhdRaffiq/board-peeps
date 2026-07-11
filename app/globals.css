@@ -1,0 +1,90 @@
+@import "tailwindcss";
+
+@theme {
+  --breakpoint-bp: 900px;
+
+  --font-display: var(--font-baloo), "Baloo 2", sans-serif;
+  --font-body: var(--font-nunito), "Nunito", sans-serif;
+
+  --color-blue: #0887c6;
+  --color-blue-dark: #0668a0;
+  --color-blue-hover: #0a97dc;
+  --color-orange: #f79c04;
+  --color-orange-dark: #c67d03;
+  --color-orange-text: #b07206;
+  --color-ink: #1a1a1a;
+  --color-ink-soft: #6b7a85;
+  --color-disabled: #9aa5ad;
+  --color-page: #f4f8fa;
+  --color-border: #e4ebef;
+  --color-blue-tint: #eaf6fc;
+  --color-blue-outline: #bfe0f2;
+  --color-cream: #fef6e8;
+  --color-cream-warn: #fef3df;
+  --color-cream-soft: #fffbf2;
+  --color-cream-border: #f3d9a8;
+  --color-grey-bg: #f2f4f5;
+  --color-whatsapp: #25d366;
+  --color-whatsapp-dark: #1aa851;
+  --color-confirmed: #0b7a4b;
+  --color-confirmed-bg: #e2f6ec;
+
+  --radius-card: 1rem;
+  --radius-card-lg: 1.25rem;
+  --radius-sheet: 1.375rem;
+}
+
+html {
+  background: var(--color-page);
+}
+
+body {
+  color: var(--color-ink);
+  font-family: var(--font-body);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* Signature hard drop-shadow pill buttons — no blur, offset only. */
+.btn-hard {
+  box-shadow: 0 4px 0 var(--btn-shadow-color, var(--color-blue-dark));
+}
+.btn-hard:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--btn-shadow-color, var(--color-blue-dark));
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-rise {
+  animation: rise 0.4s ease both;
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(0.6);
+  }
+  60% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.animate-pop {
+  animation: pop 0.5s ease both;
+}
+
+* {
+  scrollbar-color: var(--color-blue-outline) transparent;
+}

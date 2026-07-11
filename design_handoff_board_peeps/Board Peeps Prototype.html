@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&amp;family=Nunito:wght@400;600;700;800;900&amp;display=swap">
+<script src="bp-data.js"></script>
+<style>
+html,body{margin:0;padding:0;background:#F4F8FA;color:#1A1A1A;font-family:Nunito,sans-serif}
+a{color:#0887C6;text-decoration:none}a:hover{color:#F79C04}
+input,textarea,select,button{font-family:Nunito,sans-serif}
+input:focus,textarea:focus,select:focus{outline:2px solid #0887C6;outline-offset:1px}
+@keyframes bp-pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+@keyframes bp-rise{from{transform:translateY(24px);opacity:0}to{transform:translateY(0);opacity:1}}
+</style>
+</helmet>
+
+<div style="min-height:100vh;display:flex;flex-direction:column">
+
+<!-- ============ HEADER ============ -->
+<div data-screen-label="Header" style="position:sticky;top:0;z-index:40;background:#FFFFFF;border-bottom:1.5px solid #E4EBEF;box-shadow:0 2px 10px rgba(8,135,198,.06)">
+  <div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:6px 16px;gap:10px">
+    <div onClick="{{ goHome }}" style="display:flex;align-items:center;gap:8px;cursor:pointer">
+      <img src="assets/Board-Peeps-A.png" alt="Board Peeps" style="width:52px;height:52px;object-fit:contain">
+      <span style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:19px"><span style="color:#0887C6">Board</span> <span style="color:#F79C04">Peeps</span></span>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px">
+      <div onClick="{{ goHome }}" style="cursor:pointer;font-weight:800;font-size:13.5px;padding:9px 14px;border-radius:999px;color:{{ navBookColor }};background:{{ navBookBg }}" style-hover="color:#F79C04">Book seats</div>
+      <div onClick="{{ goLibrary }}" style="cursor:pointer;font-weight:800;font-size:13.5px;padding:9px 14px;border-radius:999px;color:{{ navLibColor }};background:{{ navLibBg }}" style-hover="color:#F79C04">Game Library</div>
+    </div>
+  </div>
+</div>
+
+<div style="flex:1">
+
+<!-- ============ HOME / SLOT BROWSER ============ -->
+<sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+<div data-screen-label="Home — slot browser" style="max-width:1200px;margin:0 auto;width:100%;box-sizing:border-box;padding:0 16px 120px">
+  <div style="text-align:center;padding:22px 8px 4px;animation:bp-rise .4s ease both">
+    <img src="assets/Board-Peeps-A.png" alt="Board Peeps — cat on a die" style="width:130px;height:130px;object-fit:contain">
+    <div style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:30px;line-height:1.12;margin-top:2px">Two days. Four tables.<br><span style="color:#0887C6">Book your seat.</span></div>
+    <div style="font-weight:600;font-size:14px;color:#6B7A85;margin-top:8px">Fri 17 &amp; Sat 18 July · Eco Ardence · from RM 20 / person</div>
+  </div>
+
+  <div style="display:flex;gap:6px;background:#EAF6FC;border-radius:999px;padding:5px;margin:18px auto 8px;max-width:440px">
+    <div onClick="{{ pickDay17 }}" style="flex:1;text-align:center;padding:12px 0;border-radius:999px;cursor:pointer;font-weight:800;font-size:15px;background:{{ day17Bg }};color:{{ day17Color }};box-shadow:{{ day17Shadow }}">Fri 17 July</div>
+    <div onClick="{{ pickDay18 }}" style="flex:1;text-align:center;padding:12px 0;border-radius:999px;cursor:pointer;font-weight:800;font-size:15px;background:{{ day18Bg }};color:{{ day18Color }};box-shadow:{{ day18Shadow }}">Sat 18 July</div>
+  </div>
+
+  <div style="display:flex;gap:24px;align-items:flex-start">
+    <div style="flex:1;min-width:0">
+      <sc-for list="{{ sessions }}" as="sess" hint-placeholder-count="2">
+        <div style="padding:14px 2px 0;display:flex;align-items:baseline;gap:9px">
+          <svg width="16" height="16" viewBox="0 0 14 14" style="flex:none;align-self:center"><rect x="1" y="1" width="12" height="12" rx="3.5" fill="none" stroke="#0887C6" stroke-width="1.6"></rect><circle cx="5" cy="5" r="1.3" fill="#F79C04"></circle><circle cx="9" cy="9" r="1.3" fill="#F79C04"></circle></svg>
+          <span style="font-family:'Baloo 2',sans-serif;font-weight:600;font-size:18px">{{ sess.label }}</span>
+          <span style="font-weight:700;font-size:12px;color:#6B7A85">{{ sess.sub }}</span>
+        </div>
+        <div style="display:grid;grid-template-columns:{{ gridCols }};gap:10px;padding:9px 0 8px">
+          <sc-for list="{{ sess.slots }}" as="slot" hint-placeholder-count="4">
+
+            <sc-if value="{{ slot.isCont }}" hint-placeholder-val="{{ false }}">
+              <div style="border:2px dashed #F3D9A8;border-radius:16px;padding:12px;background:#FFFBF2;display:flex;flex-direction:column;gap:4px;justify-content:center;min-height:104px;box-sizing:border-box">
+                <span style="align-self:flex-start;font-weight:800;font-size:9.5px;letter-spacing:.07em;color:#F79C04;border:1.5px solid #F79C04;border-radius:999px;padding:2px 7px">HEAVY</span>
+                <div style="font-weight:800;font-size:13px;color:#B07206">{{ slot.title }} in progress</div>
+                <div style="font-weight:600;font-size:11px;color:#C29B4F">{{ slot.contNote }}</div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ slot.isFull }}" hint-placeholder-val="{{ false }}">
+              <div style="border:2px solid #E2E6E9;border-radius:16px;padding:12px;background:#F2F4F5;display:flex;flex-direction:column;gap:5px;min-height:104px;box-sizing:border-box">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:4px">
+                  <span style="font-weight:800;font-size:14px;color:#9AA5AD">{{ slot.name }}</span>
+                  <span style="font-weight:800;font-size:10px;color:#9AA5AD;border:1.5px solid #D7DDE1;border-radius:999px;padding:2px 7px;white-space:nowrap">{{ slot.badge }}</span>
+                </div>
+                <sc-if value="{{ slot.game }}" hint-placeholder-val="{{ false }}"><div style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:15px;line-height:1.12;color:#9AA5AD">{{ slot.game }}</div></sc-if>
+                <div style="font-weight:700;font-size:12px;color:#9AA5AD">{{ slot.priceNote }}</div>
+                <div style="font-weight:800;font-size:12px;color:#9AA5AD">Fully booked — sorry!</div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ slot.isCard }}" hint-placeholder-val="{{ true }}">
+              <div onClick="{{ slot.tap }}" style="border:2px solid {{ slot.bc }};border-radius:16px;padding:12px;background:{{ slot.bg }};box-shadow:{{ slot.shadow }};display:flex;flex-direction:column;gap:6px;cursor:pointer;min-height:104px;box-sizing:border-box;transition:box-shadow .15s,border-color .15s" style-hover="border-color:#0887C6">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:4px">
+                  <span style="font-weight:800;font-size:14px">{{ slot.name }}</span>
+                  <span style="font-weight:800;font-size:10px;border-radius:999px;padding:{{ slot.badgePad }};white-space:nowrap;color:{{ slot.badgeColor }};background:{{ slot.badgeBg }};border:{{ slot.badgeBorder }};letter-spacing:{{ slot.badgeLs }}">{{ slot.badge }}</span>
+                </div>
+                <sc-if value="{{ slot.game }}" hint-placeholder-val="{{ false }}">
+                  <div style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:16px;line-height:1.1">{{ slot.game }}</div>
+                  <div style="font-weight:700;font-size:10.5px;color:#B07206">{{ slot.windowNote }}</div>
+                </sc-if>
+                <sc-if value="{{ slot.isSel }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex;align-items:center;justify-content:space-between">
+                    <div onClick="{{ slot.dec }}" style="width:36px;height:36px;border-radius:12px;border:2px solid #0887C6;background:#FFFFFF;color:#0887C6;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;cursor:pointer" style-hover="background:#EAF6FC">−</div>
+                    <div style="font-weight:800;font-size:17px">{{ slot.qty }}</div>
+                    <div onClick="{{ slot.inc }}" style="width:36px;height:36px;border-radius:12px;background:{{ slot.incBg }};color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;cursor:pointer;box-shadow:0 2px 0 #0668A0">+</div>
+                  </div>
+                  <div style="font-weight:800;font-size:12px;color:#0887C6">✓ In cart · RM {{ slot.sub }}</div>
+                </sc-if>
+                <sc-if value="{{ slot.isAvail }}" hint-placeholder-val="{{ true }}">
+                  <div style="font-weight:800;font-size:14px;color:#F79C04">RM {{ slot.price }} <span style="font-weight:600;font-size:11px;color:#6B7A85">/ person</span></div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+                    <span style="font-weight:{{ slot.seatsWeight }};font-size:12px;color:{{ slot.seatsColor }}">{{ slot.seats }}</span>
+                    <span style="font-weight:800;font-size:12px;color:#0887C6;border:2px solid #BFE0F2;border-radius:999px;padding:5px 12px" style-hover="border-color:#0887C6">+ Add</span>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-if>
+
+          </sc-for>
+        </div>
+      </sc-for>
+    </div>
+
+    <!-- desktop sidebar cart -->
+    <sc-if value="{{ showSidebarCart }}" hint-placeholder-val="{{ false }}">
+      <div data-screen-label="Cart sidebar" style="width:300px;flex:none;position:sticky;top:76px;background:#FFFFFF;border:2px solid #E4EBEF;border-radius:20px;padding:16px;box-shadow:0 6px 20px rgba(8,135,198,.08)">
+        <div style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:19px;margin-bottom:6px">Your seats</div>
+        <sc-if value="{{ cartEmpty }}" hint-placeholder-val="{{ true }}">
+          <div style="font-weight:600;font-size:13px;color:#6B7A85;padding:10px 0 4px">Tap a slot to grab seats — your picks land here.</div>
+        </sc-if>
+        <sc-for list="{{ cartItems }}" as="it" hint-placeholder-count="0">
+          <div style="padding:8px 0;border-top:1.5px solid #EFF3F5">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+              <div style="min-width:0">
+                <div style="font-weight:800;font-size:13px">{{ it.label }}</div>
+                <div style="font-weight:600;font-size:11.5px;color:#6B7A85">{{ it.detail }}</div>
+              </div>
+              <span onClick="{{ it.remove }}" style="cursor:pointer;flex:none;font-weight:800;font-size:12px;color:#9AA5AD;border:1.5px solid #E4EBEF;border-radius:999px;width:22px;height:22px;display:flex;align-items:center;justify-content:center" style-hover="color:#F79C04;border-color:#F79C04">✕</span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px">
+              <div style="display:flex;align-items:center;gap:9px">
+                <div onClick="{{ it.dec }}" style="width:28px;height:28px;border-radius:10px;border:2px solid #0887C6;background:#FFFFFF;color:#0887C6;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;cursor:pointer" style-hover="background:#EAF6FC">−</div>
+                <span style="font-weight:800;font-size:13.5px">{{ it.peepsLabel }}</span>
+                <div onClick="{{ it.inc }}" style="width:28px;height:28px;border-radius:10px;background:#0887C6;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 2px 0 #0668A0">+</div>
+              </div>
+              <span style="font-weight:800;font-size:13.5px">RM {{ it.sub }}</span>
+            </div>
+          </div>
+        </sc-for>
+        <sc-if value="{{ cartHasItems }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0 2px;border-top:2px solid #E4EBEF;margin-top:4px">
+            <span style="font-weight:900;font-size:15px">Total</span>
+            <span style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:23px;color:#F79C04">RM {{ cartTotal }}</span>
+          </div>
+          <div onClick="{{ goCheckout }}" style="background:#0887C6;color:#FFFFFF;text-align:center;border-radius:999px;padding:14px;font-weight:900;font-size:15px;box-shadow:0 4px 0 #0668A0;margin-top:10px;cursor:pointer" style-hover="background:#0A97DC">Grab your seats →</div>
+          <div style="text-align:center;font-weight:600;font-size:11.5px;color:#6B7A85;margin-top:8px">Nothing to pay online — you'll confirm over WhatsApp.</div>
+        </sc-if>
+      </div>
+    </sc-if>
+  </div>
+</div>
+
+<!-- mobile bottom cart -->
+<sc-if value="{{ showBottomCart }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Cart bottom sheet" style="position:fixed;left:0;right:0;bottom:0;z-index:50;background:#FFFFFF;border-radius:22px 22px 0 0;border-top:2px solid #E4EBEF;box-shadow:0 -8px 24px rgba(26,26,26,.12)">
+    <sc-if value="{{ cartOpen }}" hint-placeholder-val="{{ false }}">
+      <div style="padding:10px 16px 16px;max-height:60vh;overflow:auto">
+        <div onClick="{{ toggleCart }}" style="cursor:pointer;padding:2px 0 6px"><div style="width:38px;height:4.5px;border-radius:999px;background:#D7DDE1;margin:0 auto"></div></div>
+        <div style="font-weight:900;font-size:16px;margin-bottom:4px">Your seats</div>
+        <sc-for list="{{ cartItems }}" as="it" hint-placeholder-count="1">
+          <div style="padding:8px 0;border-top:1.5px solid #EFF3F5">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+              <div style="min-width:0">
+                <div style="font-weight:800;font-size:13.5px">{{ it.label }}</div>
+                <div style="font-weight:600;font-size:11.5px;color:#6B7A85">{{ it.detail }}</div>
+              </div>
+              <span onClick="{{ it.remove }}" style="cursor:pointer;flex:none;font-weight:800;font-size:12px;color:#9AA5AD;border:1.5px solid #E4EBEF;border-radius:999px;width:22px;height:22px;display:flex;align-items:center;justify-content:center">✕</span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px">
+              <div style="display:flex;align-items:center;gap:10px">
+                <div onClick="{{ it.dec }}" style="width:32px;height:32px;border-radius:11px;border:2px solid #0887C6;background:#FFFFFF;color:#0887C6;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;cursor:pointer">−</div>
+                <span style="font-weight:800;font-size:14px">{{ it.peepsLabel }}</span>
+                <div onClick="{{ it.inc }}" style="width:32px;height:32px;border-radius:11px;background:#0887C6;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;cursor:pointer;box-shadow:0 2px 0 #0668A0">+</div>
+              </div>
+              <span style="font-weight:800;font-size:14px">RM {{ it.sub }}</span>
+            </div>
+          </div>
+        </sc-for>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 0 2px;border-top:2px solid #E4EBEF">
+          <span style="font-weight:900;font-size:15px">Total</span>
+          <span style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:22px;color:#F79C04">RM {{ cartTotal }}</span>
+        </div>
+        <div onClick="{{ goCheckout }}" style="background:#0887C6;color:#FFFFFF;text-align:center;border-radius:999px;padding:14px;font-weight:900;font-size:16px;box-shadow:0 4px 0 #0668A0;margin-top:10px;cursor:pointer">Grab your seats →</div>
+        <div style="text-align:center;font-weight:600;font-size:11.5px;color:#6B7A85;margin-top:8px">Nothing to pay online — you'll confirm over WhatsApp.</div>
+      </div>
+    </sc-if>
+    <sc-if value="{{ cartClosed }}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px 14px">
+        <div onClick="{{ toggleCart }}" style="cursor:pointer">
+          <div style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:20px">RM {{ cartTotal }}</div>
+          <div style="font-weight:700;font-size:12px;color:#6B7A85">{{ cartSummary }} · tap for details</div>
+        </div>
+        <div onClick="{{ goCheckout }}" style="background:#0887C6;color:#FFFFFF;border-radius:999px;padding:13px 22px;font-weight:800;font-size:15px;box-shadow:0 3px 0 #0668A0;cursor:pointer">Grab your seats →</div>
+      </div>
+    </sc-if>
+  </div>
+</sc-if>
+</sc-if>
+
+<!-- ============ CHECKOUT ============ -->
+<sc-if value="{{ isCheckout }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="Checkout" style="max-width:560px;margin:0 auto;width:100%;box-sizing:border-box;padding:20px 16px 60px;animation:bp-rise .35s ease both">
+  <div onClick="{{ goHome }}" style="cursor:pointer;font-weight:800;font-size:13.5px;color:#0887C6;padding:4px 0">← Back to slots</div>
+  <div style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:27px;margin:8px 0 2px">Almost there!</div>
+  <div style="font-weight:600;font-size:13.5px;color:#6B7A85;margin-bottom:16px">Your booking stays <b>pending</b> until we confirm it with you over WhatsApp — no payment online.</div>
+
+  <div style="background:#FFFFFF;border:2px solid #E4EBEF;border-radius:20px;padding:16px;margin-bottom:14px">
+    <div style="font-weight:900;font-size:15px;margin-bottom:4px">Your seats</div>
+    <sc-for list="{{ cartItems }}" as="it" hint-placeholder-count="2">
+      <div style="padding:8px 0;border-top:1.5px solid #EFF3F5">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+          <div>
+            <div style="font-weight:800;font-size:13.5px">{{ it.label }}</div>
+            <div style="font-weight:600;font-size:11.5px;color:#6B7A85">{{ it.detail }}</div>
+          </div>
+          <span onClick="{{ it.remove }}" style="cursor:pointer;flex:none;font-weight:800;font-size:12px;color:#9AA5AD;border:1.5px solid #E4EBEF;border-radius:999px;width:22px;height:22px;display:flex;align-items:center;justify-content:center" style-hover="color:#F79C04;border-color:#F79C04">✕</span>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div onClick="{{ it.dec }}" style="width:32px;height:32px;border-radius:11px;border:2px solid #0887C6;background:#FFFFFF;color:#0887C6;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;cursor:pointer" style-hover="background:#EAF6FC">−</div>
+            <span style="font-weight:800;font-size:14px">{{ it.peepsLabel }}</span>
+            <div onClick="{{ it.inc }}" style="width:32px;height:32px;border-radius:11px;background:#0887C6;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;cursor:pointer;box-shadow:0 2px 0 #0668A0">+</div>
+          </div>
+          <span style="font-weight:800;font-size:14px">RM {{ it.sub }}</span>
+        </div>
+      </div>
+    </sc-for>
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0 0;border-top:2px solid #E4EBEF">
+      <span style="font-weight:900;font-size:15px">Total</span>
+      <span style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:24px;color:#F79C04">RM {{ cartTotal }}</span>
+    </div>
+  </div>
+
+  <div style="background:#FFFFFF;border:2px solid #E4EBEF;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px">
+    <div>
+      <div style="font-weight:800;font-size:13px;margin-bottom:5px">Your name</div>
+      <input value="{{ formName }}" onChange="{{ setName }}" placeholder="Who's coming to play?" style="width:100%;box-sizing:border-box;border:2px solid {{ nameBorder }};border-radius:14px;padding:13px 14px;font-weight:700;font-size:15px">
+    </div>
+    <div>
+      <div style="font-weight:800;font-size:13px;margin-bottom:5px">WhatsApp number</div>
+      <input value="{{ formPhone }}" onChange="{{ setPhone }}" placeholder="e.g. 012-345 6789" inputMode="tel" style="width:100%;box-sizing:border-box;border:2px solid {{ phoneBorder }};border-radius:14px;padding:13px 14px;font-weight:700;font-size:15px">
+      <div style="font-weight:600;font-size:11.5px;color:#6B7A85;margin-top:4px">We'll confirm your seats on this number.</div>
+    </div>
+    <div>
+      <div style="font-weight:800;font-size:13px;margin-bottom:5px">Note for the GMs <span style="font-weight:600;color:#6B7A85">(optional)</span></div>
+      <textarea value="{{ formNote }}" onChange="{{ setNote }}" placeholder="First timers? Birthday table? Tell us!" rows="{{ noteRows }}" style="width:100%;box-sizing:border-box;border:2px solid #E4EBEF;border-radius:14px;padding:13px 14px;font-weight:700;font-size:14px;resize:vertical"></textarea>
+    </div>
+    <div onClick="{{ toggleConsent }}" style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;background:#F4F8FA;border-radius:14px;padding:12px 13px">
+      <div style="width:24px;height:24px;flex:none;border-radius:8px;border:2px solid {{ consentBorder }};background:{{ consentBg }};display:flex;align-items:center;justify-content:center;margin-top:1px">
+        <sc-if value="{{ formConsent }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2.5 7.5l3 3 6-7" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if>
+      </div>
+      <div>
+        <div style="font-weight:800;font-size:13px">📸 Snap away!</div>
+        <div style="font-weight:600;font-size:12px;color:#6B7A85;line-height:1.45">I'm okay with photos of my table being shared on Board Peeps social media. <span style="font-weight:700">(Optional — just wave us off if not!)</span></div>
+      </div>
+    </div>
+    <sc-if value="{{ formError }}" hint-placeholder-val="{{ false }}">
+      <div style="font-weight:800;font-size:12.5px;color:#B07206;background:#FEF3DF;border-radius:12px;padding:10px 12px">{{ formError }}</div>
+    </sc-if>
+    <div onClick="{{ submitBooking }}" style="background:#0887C6;color:#FFFFFF;text-align:center;border-radius:999px;padding:15px;font-weight:900;font-size:16px;box-shadow:0 4px 0 #0668A0;cursor:pointer" style-hover="background:#0A97DC">Reserve my seats</div>
+    <div style="text-align:center;font-weight:600;font-size:11.5px;color:#6B7A85">Seats are held once we say so on WhatsApp — not before!</div>
+  </div>
+</div>
+</sc-if>
+
+<!-- ============ CONFIRMATION ============ -->
+<sc-if value="{{ isConfirm }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="Confirmation" style="max-width:560px;margin:0 auto;width:100%;box-sizing:border-box;padding:26px 16px 60px;text-align:center">
+  <img src="assets/Board-Peeps-A.png" alt="Board Peeps cat celebrates" style="width:180px;height:180px;object-fit:contain;animation:bp-pop .5s ease both">
+  <div style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:29px;line-height:1.15;margin-top:4px">Seats reserved,<br><span style="color:#0887C6">{{ confirmName }}!</span></div>
+  <div style="display:inline-block;font-weight:800;font-size:13px;color:#0887C6;background:#EAF6FC;border-radius:999px;padding:7px 16px;margin-top:12px">Booking ref · {{ bookingRef }}</div>
+
+  <div style="background:#FFFFFF;border:2px solid #E4EBEF;border-radius:20px;padding:16px;margin-top:16px;text-align:left">
+    <sc-for list="{{ confirmItems }}" as="it" hint-placeholder-count="2">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1.5px solid #EFF3F5">
+        <div>
+          <div style="font-weight:800;font-size:13.5px">{{ it.label }}</div>
+          <div style="font-weight:600;font-size:11.5px;color:#6B7A85">{{ it.detail }}</div>
+        </div>
+        <span style="font-weight:800;font-size:14px">RM {{ it.sub }}</span>
+      </div>
+    </sc-for>
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0 0">
+      <span style="font-weight:900;font-size:15px">Total</span>
+      <span style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:24px;color:#F79C04">RM {{ confirmTotal }}</span>
+    </div>
+  </div>
+
+  <div style="background:#FEF3DF;border-radius:16px;padding:13px 16px;margin-top:14px;font-weight:700;font-size:13.5px;color:#B07206;text-align:left">Your booking is reserved but <b>NOT final</b> — send us the WhatsApp message to lock it in. 🐱</div>
+
+  <div style="background:#FFFFFF;border:2px solid #E4EBEF;border-radius:16px;padding:14px 16px;margin-top:10px;text-align:left">
+    <div style="font-weight:900;font-size:13.5px;margin-bottom:6px">Good to know 👇</div>
+    <div style="display:flex;gap:8px;font-weight:600;font-size:13px;line-height:1.5;color:#3D4A53"><span style="flex:none">1.</span><span>Once confirmed, <b>{{ confirmName }}</b> (the person booking) should be present at the table. Can't make it? Let us know <b>in advance</b> who's coming in your place.</span></div>
+    <div style="display:flex;gap:8px;font-weight:600;font-size:13px;line-height:1.5;color:#3D4A53;margin-top:5px"><span style="flex:none">2.</span><span>Arrive 10 minutes early so your GM can start the table on time.</span></div>
+  </div>
+
+  <a href="{{ waLink }}" target="_blank" style="display:block;background:#25D366;color:#FFFFFF;text-align:center;border-radius:999px;padding:16px;font-weight:900;font-size:16.5px;box-shadow:0 4px 0 #1AA851;margin-top:14px;cursor:pointer" style-hover="background:#2BE070;color:#FFFFFF">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="#FFFFFF" style="vertical-align:-3px;margin-right:8px"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.6-6.1c-.3-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1-.2.3-.7.8-.8 1-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.6-1.2 0-.2 0-.3-.1-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.1s.9 2.5 1 2.6c.1.2 1.8 2.7 4.3 3.8 1.6.7 2.2.7 3 .6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2 0-.1-.2-.2-.5-.3z"></path></svg>Confirm via WhatsApp</a>
+  <div style="font-weight:600;font-size:12px;color:#6B7A85;margin-top:8px">Opens WhatsApp with your booking details pre-filled → 011-1180 8838</div>
+
+  <div onClick="{{ resetToHome }}" style="cursor:pointer;font-weight:800;font-size:13.5px;color:#0887C6;margin-top:18px">← Book more slots</div>
+</div>
+</sc-if>
+
+<!-- ============ GAME LIBRARY ============ -->
+<sc-if value="{{ isLibrary }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="Game library" style="max-width:1200px;margin:0 auto;width:100%;box-sizing:border-box;padding:18px 16px 60px">
+  <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap">
+    <div style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:27px">The Library</div>
+    <div style="font-weight:600;font-size:13px;color:#6B7A85">{{ libCount }} games on the shelf — all playable at the tables</div>
+  </div>
+
+  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 0 6px">
+    <input value="{{ libSearch }}" onChange="{{ setLibSearch }}" placeholder="Search games…" style="border:2px solid #E4EBEF;border-radius:999px;padding:10px 16px;font-weight:700;font-size:13.5px;width:170px">
+    <sc-for list="{{ cxFilters }}" as="f" hint-placeholder-count="4">
+      <div onClick="{{ f.pick }}" style="cursor:pointer;font-weight:800;font-size:12.5px;padding:9px 14px;border-radius:999px;border:2px solid {{ f.bc }};background:{{ f.bg }};color:{{ f.color }}">{{ f.label }}</div>
+    </sc-for>
+    <div style="width:1.5px;height:22px;background:#E4EBEF"></div>
+    <sc-for list="{{ ownerFilters }}" as="f" hint-placeholder-count="3">
+      <div onClick="{{ f.pick }}" style="cursor:pointer;font-weight:800;font-size:12.5px;padding:9px 14px;border-radius:999px;border:2px solid {{ f.bc }};background:{{ f.bg }};color:{{ f.color }}">{{ f.label }}</div>
+    </sc-for>
+    <select value="{{ libType }}" onChange="{{ setLibType }}" style="border:2px solid #E4EBEF;border-radius:999px;padding:9px 12px;font-weight:800;font-size:12.5px;color:#1A1A1A;background:#FFFFFF">
+      <option value="All">All types</option>
+      <option value="Strategy">Strategy</option>
+      <option value="Party">Party</option>
+      <option value="Co-op">Co-op</option>
+      <option value="Cards">Cards</option>
+      <option value="Family">Family</option>
+      <option value="Dexterity">Dexterity</option>
+    </select>
+  </div>
+
+  <div style="display:grid;grid-template-columns:{{ libCols }};gap:12px;padding-top:8px">
+    <sc-for list="{{ libGames }}" as="g" hint-placeholder-count="8">
+      <div onClick="{{ g.open }}" style="background:#FFFFFF;border:2px solid #E4EBEF;border-radius:18px;overflow:hidden;cursor:pointer;transition:border-color .15s,box-shadow .15s" style-hover="border-color:#0887C6;box-shadow:0 6px 18px rgba(8,135,198,.14)">
+        <div style="aspect-ratio:4/3;background:{{ g.coverBg }};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px">
+          <svg width="44" height="44" viewBox="0 0 48 48"><rect x="6" y="6" width="36" height="36" rx="10" fill="none" stroke="{{ g.dieStroke }}" stroke-width="3"></rect><circle cx="17" cy="17" r="3.2" fill="{{ g.pip }}"></circle><circle cx="31" cy="17" r="3.2" fill="{{ g.pip }}"></circle><circle cx="24" cy="24" r="3.2" fill="{{ g.pip }}"></circle><circle cx="17" cy="31" r="3.2" fill="{{ g.pip }}"></circle><circle cx="31" cy="31" r="3.2" fill="{{ g.pip }}"></circle></svg>
+          <span style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:15px;color:{{ g.coverText }};text-align:center;padding:0 10px;line-height:1.15">{{ g.initials }}</span>
+        </div>
+        <div style="padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px">
+          <div style="font-weight:800;font-size:14px;line-height:1.2">{{ g.title }}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center">
+            <span style="font-weight:800;font-size:9.5px;letter-spacing:.05em;border-radius:999px;padding:3px 8px;color:{{ g.cxColor }};background:{{ g.cxBg }};border:1.5px solid {{ g.cxBorder }}">{{ g.cxLabel }}</span>
+            <span style="font-weight:700;font-size:10px;color:#6B7A85;border:1.5px solid #E4EBEF;border-radius:999px;padding:3px 8px">{{ g.type }}</span>
+            <span style="font-weight:800;font-size:10px;color:#0887C6;border:1.5px solid #BFE0F2;border-radius:999px;padding:3px 8px">{{ g.owner }}</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <span style="font-weight:700;font-size:11.5px;color:#6B7A85">👥 {{ g.players }}</span>
+            <span style="font-weight:800;font-size:11.5px;color:{{ g.ratingColor }}">{{ g.ratingLabel }}</span>
+          </div>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+</div>
+
+<!-- game detail overlay -->
+<sc-if value="{{ gameOpen }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Game detail" onClick="{{ closeGame }}" style="position:fixed;inset:0;z-index:60;background:rgba(20,40,52,.55);display:flex;align-items:{{ modalAlign }};justify-content:center;padding:{{ modalPad }}">
+    <div onClick="{{ eatClick }}" style="background:#FFFFFF;border-radius:{{ modalRadius }};width:100%;max-width:520px;max-height:{{ modalMaxH }};overflow:auto;animation:bp-rise .3s ease both;box-sizing:border-box">
+      <div style="aspect-ratio:16/9;background:{{ dGame.coverBg }};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;position:relative">
+        <div onClick="{{ closeGame }}" style="position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:999px;background:rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;cursor:pointer;color:#1A1A1A">✕</div>
+        <svg width="60" height="60" viewBox="0 0 48 48"><rect x="6" y="6" width="36" height="36" rx="10" fill="none" stroke="{{ dGame.dieStroke }}" stroke-width="3"></rect><circle cx="17" cy="17" r="3.2" fill="{{ dGame.pip }}"></circle><circle cx="31" cy="17" r="3.2" fill="{{ dGame.pip }}"></circle><circle cx="24" cy="24" r="3.2" fill="{{ dGame.pip }}"></circle><circle cx="17" cy="31" r="3.2" fill="{{ dGame.pip }}"></circle><circle cx="31" cy="31" r="3.2" fill="{{ dGame.pip }}"></circle></svg>
+        <span style="font-weight:700;font-size:12px;color:{{ dGame.coverText }}">Photo coming soon — image import pending</span>
+      </div>
+      <div style="padding:18px 20px 22px">
+        <div style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:24px;line-height:1.15">{{ dGame.title }}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;padding:10px 0">
+          <span style="font-weight:800;font-size:10.5px;letter-spacing:.05em;border-radius:999px;padding:4px 10px;color:{{ dGame.cxColor }};background:{{ dGame.cxBg }};border:1.5px solid {{ dGame.cxBorder }}">{{ dGame.cxLabel }}</span>
+          <span style="font-weight:700;font-size:11px;color:#6B7A85;border:1.5px solid #E4EBEF;border-radius:999px;padding:4px 10px">{{ dGame.type }}</span>
+          <span style="font-weight:800;font-size:11px;color:#0887C6;border:1.5px solid #BFE0F2;border-radius:999px;padding:4px 10px">Owner · {{ dGame.owner }}</span>
+          <span style="font-weight:700;font-size:11px;color:#6B7A85;border:1.5px solid #E4EBEF;border-radius:999px;padding:4px 10px">👥 {{ dGame.players }} players</span>
+        </div>
+        <sc-if value="{{ dGame.review }}" hint-placeholder-val="{{ false }}">
+          <div style="background:#EAF6FC;border-radius:16px;padding:14px 16px;margin-top:6px">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+              <span style="font-weight:900;font-size:13px;color:#0887C6">Organizer's take</span>
+              <span style="font-weight:900;font-size:15px;color:#F79C04">★ {{ dGame.rating }}<span style="font-weight:700;font-size:11px;color:#6B7A85"> / 10</span></span>
+            </div>
+            <div style="font-weight:600;font-size:13.5px;line-height:1.5">{{ dGame.review }}</div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ dGame.noReview }}" hint-placeholder-val="{{ false }}">
+          <div style="background:#F4F8FA;border-radius:16px;padding:14px 16px;margin-top:6px;font-weight:600;font-size:13px;color:#6B7A85">No review yet — ask us about it at the table!</div>
+        </sc-if>
+        <div onClick="{{ closeGameToBook }}" style="background:#0887C6;color:#FFFFFF;text-align:center;border-radius:999px;padding:13px;font-weight:900;font-size:14.5px;box-shadow:0 3px 0 #0668A0;margin-top:14px;cursor:pointer">Book a table to play it →</div>
+      </div>
+    </div>
+  </div>
+</sc-if>
+</sc-if>
+
+<!-- ============ ADMIN LOGIN ============ -->
+<sc-if value="{{ isAdminLogin }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="Admin login" style="max-width:380px;margin:0 auto;width:100%;box-sizing:border-box;padding:44px 16px 80px;text-align:center;animation:bp-rise .35s ease both">
+  <img src="assets/Board-Peeps-A.png" alt="Board Peeps" style="width:120px;height:120px;object-fit:contain">
+  <div style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:24px;margin-top:4px">The GM's Den</div>
+  <div style="font-weight:600;font-size:13px;color:#6B7A85;margin-top:4px">Organizers only — players, go grab a seat!</div>
+  <div style="background:#FFFFFF;border:2px solid #E4EBEF;border-radius:20px;padding:18px;margin-top:18px;text-align:left;display:flex;flex-direction:column;gap:12px">
+    <div>
+      <div style="font-weight:800;font-size:13px;margin-bottom:5px">Password</div>
+      <input type="password" value="{{ adminPw }}" onChange="{{ setAdminPw }}" placeholder="••••••••" style="width:100%;box-sizing:border-box;border:2px solid #E4EBEF;border-radius:14px;padding:13px 14px;font-weight:700;font-size:15px">
+    </div>
+    <div onClick="{{ doAdminLogin }}" style="background:#0887C6;color:#FFFFFF;text-align:center;border-radius:999px;padding:14px;font-weight:900;font-size:15px;box-shadow:0 4px 0 #0668A0;cursor:pointer">Let me in</div>
+    <div style="text-align:center;font-weight:600;font-size:11.5px;color:#6B7A85">Prototype: any password works.</div>
+  </div>
+</div>
+</sc-if>
+
+<!-- ============ ADMIN DASHBOARD ============ -->
+<sc-if value="{{ isAdmin }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="Admin dashboard" style="max-width:1200px;margin:0 auto;width:100%;box-sizing:border-box;padding:18px 16px 80px">
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+    <div>
+      <div style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:25px">The GM's Den</div>
+      <div style="font-weight:600;font-size:12.5px;color:#6B7A85">{{ pendingCount }} bookings waiting for your thumbs-up</div>
+    </div>
+    <div style="display:flex;gap:6px;background:#EAF6FC;border-radius:999px;padding:5px">
+      <div onClick="{{ adminTabSlots }}" style="cursor:pointer;text-align:center;padding:9px 16px;border-radius:999px;font-weight:800;font-size:13px;background:{{ tabSlotsBg }};color:{{ tabSlotsColor }};box-shadow:{{ tabSlotsShadow }}">Slots</div>
+      <div onClick="{{ adminTabBookings }}" style="cursor:pointer;text-align:center;padding:9px 16px;border-radius:999px;font-weight:800;font-size:13px;background:{{ tabBookingsBg }};color:{{ tabBookingsColor }};box-shadow:{{ tabBookingsShadow }}">Bookings</div>
+      <div onClick="{{ adminTabGames }}" style="cursor:pointer;text-align:center;padding:9px 16px;border-radius:999px;font-weight:800;font-size:13px;background:{{ tabGamesBg }};color:{{ tabGamesColor }};box-shadow:{{ tabGamesShadow }}">Games</div>
+    </div>
+  </div>
+
+  <!-- SLOTS VIEW -->
+  <sc-if value="{{ adminSlotsView }}" hint-placeholder-val="{{ true }}">
+    <div style="display:flex;gap:6px;background:#EAF6FC;border-radius:999px;padding:5px;margin:16px auto 4px;max-width:380px">
+      <div onClick="{{ pickDay17 }}" style="flex:1;text-align:center;padding:10px 0;border-radius:999px;cursor:pointer;font-weight:800;font-size:13.5px;background:{{ day17Bg }};color:{{ day17Color }};box-shadow:{{ day17Shadow }}">Fri 17 July</div>
+      <div onClick="{{ pickDay18 }}" style="flex:1;text-align:center;padding:10px 0;border-radius:999px;cursor:pointer;font-weight:800;font-size:13.5px;background:{{ day18Bg }};color:{{ day18Color }};box-shadow:{{ day18Shadow }}">Sat 18 July</div>
+    </div>
+    <sc-for list="{{ adminSessions }}" as="sess" hint-placeholder-count="2">
+      <div style="padding:14px 2px 0;display:flex;align-items:baseline;gap:9px">
+        <span style="font-family:'Baloo 2',sans-serif;font-weight:600;font-size:17px">{{ sess.label }}</span>
+        <span style="font-weight:700;font-size:11.5px;color:#6B7A85">{{ sess.sub }}</span>
+      </div>
+      <div style="display:grid;grid-template-columns:{{ adminGridCols }};gap:10px;padding:8px 0">
+        <sc-for list="{{ sess.slots }}" as="slot" hint-placeholder-count="4">
+          <div style="border:2px solid {{ slot.bc }};border-radius:16px;padding:11px 12px;background:{{ slot.bg }};display:flex;flex-direction:column;gap:5px;min-height:88px;box-sizing:border-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:4px">
+              <span style="font-weight:800;font-size:13px;color:{{ slot.nameColor }}">{{ slot.name }}</span>
+              <span style="font-weight:800;font-size:12.5px;color:{{ slot.fillColor }}">{{ slot.fill }}</span>
+            </div>
+            <sc-if value="{{ slot.game }}" hint-placeholder-val="{{ false }}"><div style="font-weight:800;font-size:12.5px;color:#B07206">{{ slot.game }} · {{ slot.windowNote }}</div></sc-if>
+            <sc-for list="{{ slot.names }}" as="nm" hint-placeholder-count="0">
+              <div style="font-weight:700;font-size:11.5px;color:{{ nm.color }}">· {{ nm.label }}</div>
+            </sc-for>
+            <sc-if value="{{ slot.empty }}" hint-placeholder-val="{{ false }}"><div style="font-weight:600;font-size:11.5px;color:#9AA5AD">No bookings yet</div></sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </sc-for>
+  </sc-if>
+
+  <!-- BOOKINGS VIEW -->
+  <sc-if value="{{ adminBookingsView }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;padding:16px 0 10px">
+      <sc-for list="{{ statusFilters }}" as="f" hint-placeholder-count="4">
+        <div onClick="{{ f.pick }}" style="cursor:pointer;font-weight:800;font-size:12.5px;padding:9px 14px;border-radius:999px;border:2px solid {{ f.bc }};background:{{ f.bg }};color:{{ f.color }}">{{ f.label }}</div>
+      </sc-for>
+    </div>
+    <sc-if value="{{ capWarning }}" hint-placeholder-val="{{ false }}">
+      <div style="background:#FEF3DF;border:2px solid #F79C04;border-radius:16px;padding:14px 16px;margin-bottom:12px;animation:bp-rise .25s ease both">
+        <div style="font-weight:900;font-size:14px;color:#B07206">⚠ Hold up — this would overfill the table</div>
+        <div style="font-weight:700;font-size:12.5px;color:#B07206;margin-top:3px">{{ capWarning }}</div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <div onClick="{{ confirmAnyway }}" style="cursor:pointer;background:#F79C04;color:#FFFFFF;border-radius:999px;padding:9px 16px;font-weight:800;font-size:12.5px;box-shadow:0 2px 0 #C67D03">Confirm anyway</div>
+          <div onClick="{{ cancelWarning }}" style="cursor:pointer;border:2px solid #E4EBEF;background:#FFFFFF;border-radius:999px;padding:9px 16px;font-weight:800;font-size:12.5px">Never mind</div>
+        </div>
+      </div>
+    </sc-if>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <sc-for list="{{ bookingRows }}" as="b" hint-placeholder-count="4">
+        <div style="background:#FFFFFF;border:2px solid {{ b.bc }};border-radius:18px;padding:14px 16px">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+            <div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap">
+              <span style="font-weight:900;font-size:15px">{{ b.name }}</span>
+              <span style="font-weight:700;font-size:11.5px;color:#6B7A85">{{ b.ref }} · {{ b.phone }}</span>
+            </div>
+            <span style="font-weight:800;font-size:10.5px;letter-spacing:.05em;border-radius:999px;padding:4px 11px;color:{{ b.chipColor }};background:{{ b.chipBg }};border:1.5px solid {{ b.chipBorder }}">{{ b.status }}</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:2px;padding:8px 0 2px">
+            <sc-for list="{{ b.items }}" as="it" hint-placeholder-count="1">
+              <div style="font-weight:700;font-size:12.5px;color:#3D4A53">{{ it.label }} · {{ it.n }} peeps</div>
+            </sc-for>
+          </div>
+          <sc-if value="{{ b.note }}" hint-placeholder-val="{{ false }}"><div style="font-weight:600;font-size:12px;color:#6B7A85;font-style:italic;padding-bottom:4px">"{{ b.note }}"</div></sc-if>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:6px;border-top:1.5px solid #EFF3F5;flex-wrap:wrap">
+            <span style="font-weight:900;font-size:14px;color:#F79C04">RM {{ b.total }}</span>
+            <sc-if value="{{ b.isPending }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;gap:8px">
+                <div onClick="{{ b.reject }}" style="cursor:pointer;border:2px solid #E4EBEF;color:#6B7A85;border-radius:999px;padding:9px 16px;font-weight:800;font-size:12.5px" style-hover="border-color:#9AA5AD">Reject</div>
+                <div onClick="{{ b.confirm }}" style="cursor:pointer;background:#0887C6;color:#FFFFFF;border-radius:999px;padding:9px 18px;font-weight:800;font-size:12.5px;box-shadow:0 2px 0 #0668A0" style-hover="background:#0A97DC">Confirm ✓</div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ b.warnTag }}" hint-placeholder-val="{{ false }}">
+              <span style="font-weight:800;font-size:11px;color:#B07206;background:#FEF3DF;border-radius:999px;padding:4px 10px">⚠ would exceed capacity</span>
+            </sc-if>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <!-- GAME MANAGER VIEW -->
+  <sc-if value="{{ adminGamesView }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 0 10px;flex-wrap:wrap">
+      <div style="font-weight:700;font-size:13px;color:#6B7A85">{{ flaggedCount }} games missing an image or review</div>
+      <div onClick="{{ openAddGame }}" style="cursor:pointer;background:#0887C6;color:#FFFFFF;border-radius:999px;padding:11px 18px;font-weight:800;font-size:13.5px;box-shadow:0 3px 0 #0668A0">+ Add a game</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <sc-for list="{{ mgrGames }}" as="g" hint-placeholder-count="6">
+        <div style="background:#FFFFFF;border:2px solid #E4EBEF;border-radius:16px;padding:11px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <div style="width:40px;height:40px;border-radius:12px;background:{{ g.coverBg }};display:flex;align-items:center;justify-content:center;flex:none">
+            <svg width="22" height="22" viewBox="0 0 48 48"><rect x="6" y="6" width="36" height="36" rx="10" fill="none" stroke="{{ g.dieStroke }}" stroke-width="4"></rect><circle cx="17" cy="17" r="4" fill="{{ g.pip }}"></circle><circle cx="31" cy="31" r="4" fill="{{ g.pip }}"></circle></svg>
+          </div>
+          <div style="min-width:0;flex:1">
+            <div style="font-weight:800;font-size:14px">{{ g.title }}</div>
+            <div style="font-weight:600;font-size:11px;color:#6B7A85">{{ g.meta }}</div>
+          </div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap">
+            <sc-if value="{{ g.noImage }}" hint-placeholder-val="{{ false }}"><span style="font-weight:800;font-size:10px;color:#B07206;background:#FEF3DF;border-radius:999px;padding:3px 9px">no image</span></sc-if>
+            <sc-if value="{{ g.noReview }}" hint-placeholder-val="{{ false }}"><span style="font-weight:800;font-size:10px;color:#B07206;background:#FEF3DF;border-radius:999px;padding:3px 9px">no review</span></sc-if>
+          </div>
+          <div onClick="{{ g.edit }}" style="cursor:pointer;border:2px solid #BFE0F2;color:#0887C6;border-radius:999px;padding:8px 15px;font-weight:800;font-size:12px" style-hover="border-color:#0887C6">Edit</div>
+        </div>
+      </sc-for>
+      <div style="text-align:center;font-weight:700;font-size:12.5px;color:#6B7A85;padding:8px">…and {{ mgrMoreCount }} more — full list loads with the real library import</div>
+    </div>
+  </sc-if>
+</div>
+
+<!-- add/edit game form overlay -->
+<sc-if value="{{ gameFormOpen }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Game add-edit form" onClick="{{ closeGameForm }}" style="position:fixed;inset:0;z-index:60;background:rgba(20,40,52,.55);display:flex;align-items:{{ modalAlign }};justify-content:center;padding:{{ modalPad }}">
+    <div onClick="{{ eatClick }}" style="background:#FFFFFF;border-radius:{{ modalRadius }};width:100%;max-width:480px;max-height:{{ modalMaxH }};overflow:auto;animation:bp-rise .3s ease both;padding:20px;box-sizing:border-box">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:21px">{{ gameFormTitle }}</div>
+        <div onClick="{{ closeGameForm }}" style="width:34px;height:34px;border-radius:999px;background:#F4F8FA;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;cursor:pointer">✕</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;padding-top:14px">
+        <div>
+          <div style="font-weight:800;font-size:12.5px;margin-bottom:5px">Title</div>
+          <input value="{{ gfTitle }}" onChange="{{ setGfTitle }}" placeholder="Game title" style="width:100%;box-sizing:border-box;border:2px solid #E4EBEF;border-radius:13px;padding:12px 13px;font-weight:700;font-size:14px">
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div>
+            <div style="font-weight:800;font-size:12.5px;margin-bottom:5px">Owner</div>
+            <select value="{{ gfOwner }}" onChange="{{ setGfOwner }}" style="width:100%;box-sizing:border-box;border:2px solid #E4EBEF;border-radius:13px;padding:12px 10px;font-weight:700;font-size:13.5px;background:#FFFFFF">
+              <option value="Aidiel">Aidiel</option>
+              <option value="Raffiq">Raffiq</option>
+            </select>
+          </div>
+          <div>
+            <div style="font-weight:800;font-size:12.5px;margin-bottom:5px">Max players</div>
+            <input value="{{ gfPlayers }}" onChange="{{ setGfPlayers }}" placeholder="e.g. 2–6" style="width:100%;box-sizing:border-box;border:2px solid #E4EBEF;border-radius:13px;padding:12px 13px;font-weight:700;font-size:13.5px">
+          </div>
+        </div>
+        <div>
+          <div style="font-weight:800;font-size:12.5px;margin-bottom:5px">Complexity</div>
+          <div style="display:flex;gap:7px">
+            <sc-for list="{{ gfCxOptions }}" as="o" hint-placeholder-count="3">
+              <div onClick="{{ o.pick }}" style="cursor:pointer;flex:1;text-align:center;font-weight:800;font-size:12px;padding:10px 4px;border-radius:999px;border:2px solid {{ o.bc }};background:{{ o.bg }};color:{{ o.color }}">{{ o.label }}</div>
+            </sc-for>
+          </div>
+        </div>
+        <div>
+          <div style="font-weight:800;font-size:12.5px;margin-bottom:5px">Type</div>
+          <select value="{{ gfType }}" onChange="{{ setGfType }}" style="width:100%;box-sizing:border-box;border:2px solid #E4EBEF;border-radius:13px;padding:12px 10px;font-weight:700;font-size:13.5px;background:#FFFFFF">
+            <option value="Strategy">Strategy</option>
+            <option value="Party">Party</option>
+            <option value="Co-op">Co-op</option>
+            <option value="Cards">Cards</option>
+            <option value="Family">Family</option>
+            <option value="Dexterity">Dexterity</option>
+          </select>
+        </div>
+        <div>
+          <div style="font-weight:800;font-size:12.5px;margin-bottom:5px">Description</div>
+          <textarea value="{{ gfDesc }}" onChange="{{ setGfDesc }}" placeholder="What's it about? Pitch it in a line or two." rows="{{ twoRows }}" style="width:100%;box-sizing:border-box;border:2px solid #E4EBEF;border-radius:13px;padding:12px 13px;font-weight:700;font-size:13.5px;resize:vertical"></textarea>
+        </div>
+        <div>
+          <div style="font-weight:800;font-size:12.5px;margin-bottom:5px">Your review</div>
+          <textarea value="{{ gfReview }}" onChange="{{ setGfReview }}" placeholder="Your honest take — players read this!" rows="{{ twoRows }}" style="width:100%;box-sizing:border-box;border:2px solid #E4EBEF;border-radius:13px;padding:12px 13px;font-weight:700;font-size:13.5px;resize:vertical"></textarea>
+        </div>
+        <div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px">
+            <span style="font-weight:800;font-size:12.5px">Rating</span>
+            <span style="font-weight:900;font-size:15px;color:#F79C04">★ {{ gfRating }} / 10</span>
+          </div>
+          <input type="range" min="1" max="10" step="0.5" value="{{ gfRating }}" onChange="{{ setGfRating }}" style="width:100%;accent-color:#F79C04">
+        </div>
+        <div style="border:2px dashed #BFE0F2;border-radius:16px;padding:18px;text-align:center;cursor:pointer" style-hover="border-color:#0887C6">
+          <div style="font-weight:800;font-size:13px;color:#0887C6">📷 Upload a cover photo</div>
+          <div style="font-weight:600;font-size:11.5px;color:#6B7A85;margin-top:3px">Drag &amp; drop or tap to browse — JPG/PNG</div>
+        </div>
+        <div onClick="{{ saveGameForm }}" style="background:#0887C6;color:#FFFFFF;text-align:center;border-radius:999px;padding:14px;font-weight:900;font-size:15px;box-shadow:0 4px 0 #0668A0;cursor:pointer">Save game</div>
+      </div>
+    </div>
+  </div>
+</sc-if>
+</sc-if>
+
+</div>
+
+<!-- ============ FOOTER ============ -->
+<div data-screen-label="Footer" style="background:#FFFFFF;border-top:1.5px solid #E4EBEF;margin-top:auto">
+  <div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px;flex-wrap:wrap">
+    <div style="display:flex;align-items:center;gap:8px">
+      <img src="assets/Board-Peeps-A.png" alt="Board Peeps" style="width:36px;height:36px;object-fit:contain">
+      <div>
+        <div style="font-weight:800;font-size:13px"><span style="color:#0887C6">Board</span> <span style="color:#F79C04">Peeps</span> · 17–18 July</div>
+        <div style="font-weight:600;font-size:11.5px;color:#6B7A85">Eco Ardence · WhatsApp 011-1180 8838</div>
+      </div>
+    </div>
+    <div onClick="{{ goAdmin }}" style="cursor:pointer;font-weight:700;font-size:12px;color:#9AA5AD" style-hover="color:#0887C6">Organizer login</div>
+  </div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;adminUnlocked&quot;: {&quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: false, &quot;tsType&quot;: &quot;boolean&quot;, &quot;section&quot;: &quot;Prototype&quot;}, &quot;lowSeatThreshold&quot;: {&quot;editor&quot;: &quot;range&quot;, &quot;default&quot;: 2, &quot;min&quot;: 1, &quot;max&quot;: 4, &quot;step&quot;: 1, &quot;tsType&quot;: &quot;number&quot;, &quot;section&quot;: &quot;Booking&quot;, &quot;unit&quot;: &quot; seats&quot;}}">
+class Component extends DCLogic {
+  state = {
+    screen: "home", day: "d17", cart: {}, cartOpen: false,
+    formName: "", formPhone: "", formNote: "", formConsent: false, formError: null,
+    bookingRef: null, confirmName: "", confirmItems: [], confirmTotal: 0, waLink: "#",
+    libSearch: "", libCx: "All", libOwner: "All", libType: "All", openGameId: null,
+    adminPw: "", adminTab: "slots", statusFilter: "All",
+    bookings: null, warnRef: null,
+    gameFormOpen: false, editGameId: null,
+    gfTitle: "", gfOwner: "Aidiel", gfPlayers: "", gfCx: "Casual", gfType: "Strategy", gfDesc: "", gfReview: "", gfRating: 7,
+    isDesktop: false,
+  };
+
+  componentDidMount() {
+    this.mq = window.matchMedia("(min-width: 900px)");
+    const upd = () => this.setState({ isDesktop: this.mq.matches });
+    this.mq.addEventListener("change", upd);
+    upd();
+  }
+
+  get data() { return window.BP_DATA || { SESSIONS: [], TABLES: [], HEAVY: { d17: [], d18: [] }, BOOKED: {}, games: [], BOOKINGS: [], SLOT_NAMES: {} }; }
+  get bookings() { return this.state.bookings || this.data.BOOKINGS; }
+
+  nav(screen) { this.setState({ screen, cartOpen: false }); window.scrollTo(0, 0); }
+
+  slotMeta(id) {
+    const D = this.data;
+    if (id.startsWith("h-")) {
+      const day = id.includes("d17") ? "d17" : "d18";
+      const h = D.HEAVY[day].find((x) => x.id === id);
+      const dayL = day === "d17" ? "Fri" : "Sat";
+      return { label: h.title + " · Table 4", detail: dayL + " " + h.window + " · HEAVY", price: 40, max: h.max, heavy: true };
+    }
+    const [day, sid, tid] = id.split("-");
+    const sess = D.SESSIONS.find((s) => s.id === sid);
+    const t = D.TABLES.find((x) => x.id === tid);
+    const dayL = day === "d17" ? "Fri" : "Sat";
+    return { label: t.label + " · " + dayL + " " + sess.label, detail: "GM " + t.gm, price: 20, max: 6, heavy: false };
+  }
+
+  setQty(id, q) {
+    const meta = this.slotMeta(id);
+    const booked = this.data.BOOKED[id] || 0;
+    const left = meta.max - booked;
+    const cart = { ...this.state.cart };
+    if (q <= 0) delete cart[id]; else cart[id] = Math.min(q, left);
+    this.setState({ cart });
+    if (Object.keys(cart).length === 0 && this.state.screen === "checkout") this.nav("home");
+  }
+
+  cartData() {
+    const cart = this.state.cart;
+    const items = Object.keys(cart).map((id) => {
+      const m = this.slotMeta(id);
+      const n = cart[id];
+      return {
+        id, label: m.label,
+        detail: n + (n === 1 ? " peep" : " peeps") + " × RM " + m.price + " · " + m.detail,
+        sub: n * m.price, n,
+        remove: (e) => { e.stopPropagation(); this.setQty(id, 0); },
+        inc: (e) => { e.stopPropagation(); this.setQty(id, n + 1); },
+        dec: (e) => { e.stopPropagation(); this.setQty(id, n - 1); },
+        peepsLabel: n + (n === 1 ? " peep" : " peeps"),
+      };
+    });
+    const total = items.reduce((a, b) => a + b.sub, 0);
+    const peeps = items.reduce((a, b) => a + b.n, 0);
+    return { items, total, peeps };
+  }
+
+  homeSessions() {
+    const D = this.data; const day = this.state.day; const cart = this.state.cart;
+    const lowAt = this.props.lowSeatThreshold ?? 2;
+    return D.SESSIONS.map((sess, si) => {
+      const slots = D.TABLES.map((t) => {
+        const id = day + "-" + sess.id + "-" + t.id;
+        const booked = D.BOOKED[id] || 0;
+        const qty = cart[id] || 0;
+        const left = 6 - booked;
+        const full = left <= 0;
+        const sel = qty > 0;
+        const low = !full && left <= lowAt;
+        return {
+          key: id, isCont: false, isFull: full && !sel, isCard: !full || sel,
+          name: t.label, badge: "GM " + t.gm, badgePad: "2px 7px",
+          badgeColor: sel ? "#0887C6" : "#0887C6", badgeBg: "transparent",
+          badgeBorder: "1.5px solid " + (sel ? "#9CD1EC" : "#BFE0F2"), badgeLs: "normal",
+          game: null, priceNote: "RM 20 / person",
+          isSel: sel, isAvail: !sel && !full,
+          bc: sel ? "#0887C6" : "#E4EBEF", bg: sel ? "#EAF6FC" : "#FFFFFF",
+          shadow: sel ? "0 3px 10px rgba(8,135,198,.18)" : "0 2px 8px rgba(8,135,198,.06)",
+          price: 20, qty, sub: qty * 20, incBg: qty >= left ? "#9CD1EC" : "#0887C6",
+          seats: low ? "Only " + left + " left!" : left + " seats left",
+          seatsColor: low ? "#F79C04" : "#6B7A85", seatsWeight: low ? "800" : "700",
+          tap: () => { if (!sel && !full) this.setQty(id, 1); },
+          inc: (e) => { e.stopPropagation(); this.setQty(id, qty + 1); },
+          dec: (e) => { e.stopPropagation(); this.setQty(id, qty - 1); },
+        };
+      });
+      // Table 4 heavy cell
+      const h = D.HEAVY[day].find((x) => x.start === si);
+      const running = D.HEAVY[day].find((x) => si > x.start && si < x.start + x.span);
+      if (h) {
+        const id = h.id;
+        const booked = D.BOOKED[id] || 0;
+        const qty = cart[id] || 0;
+        const left = h.max - booked;
+        const full = left <= 0; const sel = qty > 0; const low = !full && left <= (this.props.lowSeatThreshold ?? 2);
+        slots.push({
+          key: id, isCont: false, isFull: full && !sel, isCard: !full || sel,
+          name: "Table 4", badge: "HEAVY", badgePad: "3px 8px",
+          badgeColor: "#FFFFFF", badgeBg: "#F79C04", badgeBorder: "none", badgeLs: ".07em",
+          game: h.title, windowNote: h.window + " · spans " + h.span + (h.span === 1 ? " session" : " sessions"),
+          priceNote: "RM 40 / person",
+          isSel: sel, isAvail: !sel && !full,
+          bc: sel ? "#0887C6" : "#F79C04", bg: sel ? "#EAF6FC" : "#FEF6E8",
+          shadow: sel ? "0 3px 10px rgba(8,135,198,.18)" : "0 2px 8px rgba(247,156,4,.14)",
+          price: 40, qty, sub: qty * 40, incBg: qty >= left ? "#9CD1EC" : "#0887C6",
+          seats: (low ? "Max " + h.max + " · " + left + (left === 1 ? " seat left!" : " left!") : "Max " + h.max + " · " + left + " seats left"),
+          seatsColor: low ? "#F79C04" : "#6B7A85", seatsWeight: low ? "800" : "700",
+          tap: () => { if (!sel && !full) this.setQty(id, 1); },
+          inc: (e) => { e.stopPropagation(); this.setQty(id, qty + 1); },
+          dec: (e) => { e.stopPropagation(); this.setQty(id, qty - 1); },
+        });
+      } else if (running) {
+        const endT = running.window.split("→")[1].trim();
+        slots.push({
+          key: running.id + "-cont-" + si, isCont: true, isFull: false, isCard: false,
+          title: running.title, contNote: "until " + endT + " — book it at " + running.window.split("→")[0].trim(),
+        });
+      }
+      return { key: sess.id, label: sess.label, sub: "Session " + (si + 1), slots };
+    });
+  }
+
+  adminSessionsData() {
+    const D = this.data; const day = this.state.day;
+    const names = D.SLOT_NAMES;
+    return D.SESSIONS.map((sess, si) => {
+      const mk = (id, name, max, game, windowNote) => {
+        const booked = D.BOOKED[id] || 0;
+        const full = booked >= max;
+        const list = (names[id] || []).map((s) => ({ key: s, label: s, color: s.includes("pending") ? "#B07206" : "#3D4A53" }));
+        return {
+          key: id, name, game: game || null, windowNote,
+          fill: booked + "/" + max, fillColor: full ? "#F79C04" : booked > 0 ? "#0887C6" : "#9AA5AD",
+          nameColor: "#1A1A1A",
+          bc: full ? "#F79C04" : "#E4EBEF", bg: booked > 0 ? "#FFFFFF" : "#FBFDFE",
+          names: list, empty: list.length === 0 && booked === 0,
+        };
+      };
+      const slots = D.TABLES.map((t) => mk(day + "-" + sess.id + "-" + t.id, t.label + " · " + t.gm, 6));
+      const h = D.HEAVY[day].find((x) => x.start === si);
+      const running = D.HEAVY[day].find((x) => si > x.start && si < x.start + x.span);
+      if (h) slots.push(mk(h.id, "Table 4 · Raffiq", h.max, h.title, h.window));
+      else if (running) slots.push({ key: running.id + "-c" + si, name: "Table 4 · Raffiq", game: running.title + " (running)", windowNote: running.window, fill: "", fillColor: "#9AA5AD", nameColor: "#9AA5AD", bc: "#F3D9A8", bg: "#FFFBF2", names: [], empty: false });
+      return { key: sess.id, label: sess.label, sub: "Session " + (si + 1), slots };
+    });
+  }
+
+  gameVisuals(g, i) {
+    const orange = g.complexity === "Heavy";
+    return {
+      coverBg: orange ? "#F79C04" : (i % 3 === 1 ? "#EAF6FC" : "#0887C6"),
+      dieStroke: orange ? "#FFFFFF" : (i % 3 === 1 ? "#0887C6" : "#FFFFFF"),
+      pip: orange ? "#0887C6" : "#F79C04",
+      coverText: (i % 3 === 1 && !orange) ? "#0887C6" : "#FFFFFF",
+      cxLabel: g.complexity.toUpperCase(),
+      cxColor: g.complexity === "Heavy" ? "#FFFFFF" : g.complexity === "Medium" ? "#FFFFFF" : "#0887C6",
+      cxBg: g.complexity === "Heavy" ? "#F79C04" : g.complexity === "Medium" ? "#0887C6" : "transparent",
+      cxBorder: g.complexity === "Casual" ? "#0887C6" : "transparent",
+    };
+  }
+
+  filteredGames() {
+    const s = this.state;
+    return this.data.games.filter((g) =>
+      (s.libCx === "All" || g.complexity === s.libCx) &&
+      (s.libOwner === "All" || g.owner === s.libOwner) &&
+      (s.libType === "All" || g.type === s.libType) &&
+      (!s.libSearch || g.title.toLowerCase().includes(s.libSearch.toLowerCase()))
+    );
+  }
+
+  chipRow(options, current, setKey) {
+    return options.map((o) => ({
+      key: o, label: o, pick: () => this.setState({ [setKey]: o }),
+      bc: current === o ? "#0887C6" : "#E4EBEF",
+      bg: current === o ? "#0887C6" : "#FFFFFF",
+      color: current === o ? "#FFFFFF" : "#3D4A53",
+    }));
+  }
+
+  setBookingStatus(ref, status) {
+    const list = this.bookings.map((b) => (b.ref === ref ? { ...b, status } : b));
+    this.setState({ bookings: list, warnRef: null });
+  }
+
+  renderVals() {
+    const s = this.state;
+    const D = this.data;
+    const cart = this.cartData();
+    const isD = s.isDesktop;
+    const screen = s.screen;
+
+    // ---- library ----
+    const filtered = this.filteredGames();
+    const libGames = filtered.map((g, i) => ({
+      key: g.id, ...this.gameVisuals(g, i),
+      title: g.title, type: g.type, owner: g.owner, players: g.players,
+      initials: g.title.length > 22 ? g.title.slice(0, 20) + "…" : g.title,
+      ratingLabel: g.rating ? "★ " + g.rating : "not rated yet",
+      ratingColor: g.rating ? "#F79C04" : "#9AA5AD",
+      open: () => this.setState({ openGameId: g.id }),
+    }));
+    const og = s.openGameId ? D.games.find((g) => g.id === s.openGameId) : null;
+    const dGame = og ? {
+      ...this.gameVisuals(og, D.games.indexOf(og)),
+      title: og.title, type: og.type, owner: og.owner, players: og.players,
+      review: og.review, noReview: !og.review, rating: og.rating,
+    } : { title: "", noReview: false };
+
+    // ---- admin bookings ----
+    const chipStyle = (st) =>
+      st === "Pending" ? { chipColor: "#B07206", chipBg: "#FEF3DF", chipBorder: "#F3D9A8" } :
+      st === "Confirmed" ? { chipColor: "#0B7A4B", chipBg: "#E2F6EC", chipBorder: "#A8E3C6" } :
+      { chipColor: "#6B7A85", chipBg: "#F2F4F5", chipBorder: "#D7DDE1" };
+    const shown = this.bookings.filter((b) => s.statusFilter === "All" || b.status === s.statusFilter);
+    const bookingRows = shown.map((b) => ({
+      key: b.ref, ref: b.ref, name: b.name, phone: b.phone, status: b.status.toUpperCase(),
+      ...chipStyle(b.status),
+      bc: s.warnRef === b.ref ? "#F79C04" : "#E4EBEF",
+      items: b.items.map((it) => ({ key: it.slot, label: it.label, n: it.n })),
+      note: b.note || null, total: b.total,
+      isPending: b.status === "Pending", warnTag: b.status === "Pending" && b.warn,
+      confirm: () => { if (b.warn) this.setState({ warnRef: b.ref }); else this.setBookingStatus(b.ref, "Confirmed"); },
+      reject: () => this.setBookingStatus(b.ref, "Rejected"),
+    }));
+    const warnB = this.bookings.find((b) => b.ref === s.warnRef);
+    const capWarning = warnB
+      ? warnB.name + " wants " + warnB.items[0].n + " seats on " + warnB.items[0].label + " — the table only has 1 seat left (3/4 filled). Confirming makes it 5/4."
+      : null;
+
+    // ---- game manager ----
+    const flagged = D.games.filter((g) => !g.hasImage || !g.review);
+    const mgrList = D.games.slice(0, 12);
+    const mgrGames = mgrList.map((g, i) => ({
+      key: g.id, ...this.gameVisuals(g, i), title: g.title,
+      meta: g.complexity + " · " + g.type + " · " + g.owner + " · " + g.players + " players" + (g.rating ? " · ★ " + g.rating : ""),
+      noImage: !g.hasImage, noReview: !g.review,
+      edit: () => this.setState({
+        gameFormOpen: true, editGameId: g.id,
+        gfTitle: g.title, gfOwner: g.owner, gfPlayers: g.players, gfCx: g.complexity,
+        gfType: g.type, gfDesc: "", gfReview: g.review || "", gfRating: g.rating || 7,
+      }),
+    }));
+
+    const tabStyle = (on) => on
+      ? { bg: "#0887C6", color: "#FFFFFF", shadow: "0 2px 0 #0668A0" }
+      : { bg: "transparent", color: "#0887C6", shadow: "none" };
+    const tS = tabStyle(s.adminTab === "slots"), tB = tabStyle(s.adminTab === "bookings"), tG = tabStyle(s.adminTab === "games");
+    const d17 = tabStyle(s.day === "d17"), d18 = tabStyle(s.day === "d18");
+
+    return {
+      // nav / chrome
+      isHome: screen === "home", isCheckout: screen === "checkout", isConfirm: screen === "confirm",
+      isLibrary: screen === "library", isAdminLogin: screen === "adminLogin", isAdmin: screen === "admin",
+      goHome: () => this.nav("home"),
+      goLibrary: () => this.nav("library"),
+      goAdmin: () => this.nav((this.props.adminUnlocked ?? false) ? "admin" : "adminLogin"),
+      goCheckout: () => { if (cart.items.length) this.nav("checkout"); },
+      navBookColor: screen === "home" ? "#FFFFFF" : "#0887C6",
+      navBookBg: screen === "home" ? "#0887C6" : "transparent",
+      navLibColor: screen === "library" ? "#FFFFFF" : "#0887C6",
+      navLibBg: screen === "library" ? "#0887C6" : "transparent",
+
+      // day switcher
+      pickDay17: () => this.setState({ day: "d17" }),
+      pickDay18: () => this.setState({ day: "d18" }),
+      day17Bg: d17.bg, day17Color: d17.color, day17Shadow: d17.shadow,
+      day18Bg: d18.bg, day18Color: d18.color, day18Shadow: d18.shadow,
+
+      // home grid
+      sessions: this.homeSessions(),
+      gridCols: isD ? "1fr 1fr 1fr 1fr" : "1fr 1fr",
+      showSidebarCart: isD, showBottomCart: !isD && cart.items.length > 0,
+      cartOpen: s.cartOpen, cartClosed: !s.cartOpen,
+      toggleCart: () => this.setState({ cartOpen: !s.cartOpen }),
+      cartItems: cart.items, cartTotal: cart.total,
+      cartEmpty: cart.items.length === 0, cartHasItems: cart.items.length > 0,
+      cartSummary: cart.items.length + (cart.items.length === 1 ? " slot" : " slots") + " · " + cart.peeps + " peeps",
+
+      // checkout
+      formName: s.formName, formPhone: s.formPhone, formNote: s.formNote, formError: s.formError,
+      nameBorder: s.formError && !s.formName.trim() ? "#F79C04" : "#E4EBEF",
+      phoneBorder: s.formError && !s.formPhone.trim() ? "#F79C04" : "#E4EBEF",
+      setName: (e) => this.setState({ formName: e.target.value }),
+      setPhone: (e) => this.setState({ formPhone: e.target.value }),
+      setNote: (e) => this.setState({ formNote: e.target.value }),
+      noteRows: 3, twoRows: 2,
+      formConsent: s.formConsent,
+      toggleConsent: () => this.setState({ formConsent: !s.formConsent }),
+      consentBorder: s.formConsent ? "#0887C6" : "#C6D2DA",
+      consentBg: s.formConsent ? "#0887C6" : "#FFFFFF",
+      submitBooking: () => {
+        if (!s.formName.trim() || !s.formPhone.trim()) {
+          this.setState({ formError: "We need your name and WhatsApp number to hold the seats!" });
+          return;
+        }
+        const ref = "BP-" + (1043 + Math.floor(Math.random() * 900));
+        const lines = cart.items.map((it) => "• " + it.label + " — " + it.n + " pax (RM " + it.sub + ")").join("\n");
+        const msg = "Hi Board Peeps! Booking " + ref + " for " + s.formName.trim() + ":\n" + lines + "\nTotal: RM " + cart.total + (s.formConsent ? "\n📸 Photos for socials: OK!" : "") + "\nPlease confirm my seats! 🎲";
+        this.setState({
+          bookingRef: ref, confirmName: s.formName.trim(), confirmItems: cart.items,
+          confirmTotal: cart.total, formError: null,
+          waLink: "https://wa.me/601111808838?text=" + encodeURIComponent(msg),
+        });
+        this.nav("confirm");
+      },
+
+      // confirmation
+      confirmName: s.confirmName, bookingRef: s.bookingRef, confirmItems: s.confirmItems,
+      confirmTotal: s.confirmTotal, waLink: s.waLink,
+      resetToHome: () => { this.setState({ cart: {}, formName: "", formPhone: "", formNote: "" }); this.nav("home"); },
+
+      // library
+      libCount: D.games.length, libGames,
+      libCols: isD ? "repeat(auto-fill,minmax(190px,1fr))" : "1fr 1fr",
+      libSearch: s.libSearch, setLibSearch: (e) => this.setState({ libSearch: e.target.value }),
+      libType: s.libType, setLibType: (e) => this.setState({ libType: e.target.value }),
+      cxFilters: this.chipRow(["All", "Casual", "Medium", "Heavy"], s.libCx, "libCx"),
+      ownerFilters: this.chipRow(["All", "Aidiel", "Raffiq"], s.libOwner, "libOwner"),
+      gameOpen: !!og, dGame,
+      closeGame: () => this.setState({ openGameId: null }),
+      closeGameToBook: () => { this.setState({ openGameId: null }); this.nav("home"); },
+      eatClick: (e) => e.stopPropagation(),
+      modalAlign: isD ? "center" : "flex-end",
+      modalPad: isD ? "24px" : "0",
+      modalRadius: isD ? "22px" : "22px 22px 0 0",
+      modalMaxH: isD ? "86vh" : "92vh",
+
+      // admin
+      adminPw: s.adminPw, setAdminPw: (e) => this.setState({ adminPw: e.target.value }),
+      doAdminLogin: () => this.nav("admin"),
+      pendingCount: this.bookings.filter((b) => b.status === "Pending").length,
+      adminTabSlots: () => this.setState({ adminTab: "slots" }),
+      adminTabBookings: () => this.setState({ adminTab: "bookings", warnRef: null }),
+      adminTabGames: () => this.setState({ adminTab: "games" }),
+      tabSlotsBg: tS.bg, tabSlotsColor: tS.color, tabSlotsShadow: tS.shadow,
+      tabBookingsBg: tB.bg, tabBookingsColor: tB.color, tabBookingsShadow: tB.shadow,
+      tabGamesBg: tG.bg, tabGamesColor: tG.color, tabGamesShadow: tG.shadow,
+      adminSlotsView: s.adminTab === "slots",
+      adminBookingsView: s.adminTab === "bookings",
+      adminGamesView: s.adminTab === "games",
+      adminSessions: this.adminSessionsData(),
+      adminGridCols: isD ? "1fr 1fr 1fr 1fr" : "1fr",
+      statusFilters: this.chipRow(["All", "Pending", "Confirmed", "Rejected"], s.statusFilter, "statusFilter"),
+      bookingRows, capWarning,
+      confirmAnyway: () => this.setBookingStatus(s.warnRef, "Confirmed"),
+      cancelWarning: () => this.setState({ warnRef: null }),
+
+      // game manager
+      flaggedCount: flagged.length, mgrGames, mgrMoreCount: D.games.length - mgrList.length,
+      openAddGame: () => this.setState({ gameFormOpen: true, editGameId: null, gfTitle: "", gfOwner: "Aidiel", gfPlayers: "", gfCx: "Casual", gfType: "Strategy", gfDesc: "", gfReview: "", gfRating: 7 }),
+      gameFormOpen: s.gameFormOpen,
+      gameFormTitle: s.editGameId ? "Edit game" : "Add a game",
+      closeGameForm: () => this.setState({ gameFormOpen: false }),
+      saveGameForm: () => this.setState({ gameFormOpen: false }),
+      gfTitle: s.gfTitle, setGfTitle: (e) => this.setState({ gfTitle: e.target.value }),
+      gfOwner: s.gfOwner, setGfOwner: (e) => this.setState({ gfOwner: e.target.value }),
+      gfPlayers: s.gfPlayers, setGfPlayers: (e) => this.setState({ gfPlayers: e.target.value }),
+      gfType: s.gfType, setGfType: (e) => this.setState({ gfType: e.target.value }),
+      gfDesc: s.gfDesc, setGfDesc: (e) => this.setState({ gfDesc: e.target.value }),
+      gfReview: s.gfReview, setGfReview: (e) => this.setState({ gfReview: e.target.value }),
+      gfRating: s.gfRating, setGfRating: (e) => this.setState({ gfRating: parseFloat(e.target.value) }),
+      gfCxOptions: ["Casual", "Medium", "Heavy"].map((o) => ({
+        key: o, label: o, pick: () => this.setState({ gfCx: o }),
+        bc: s.gfCx === o ? (o === "Heavy" ? "#F79C04" : "#0887C6") : "#E4EBEF",
+        bg: s.gfCx === o ? (o === "Heavy" ? "#F79C04" : "#0887C6") : "#FFFFFF",
+        color: s.gfCx === o ? "#FFFFFF" : "#3D4A53",
+      })),
+    };
+  }
+}
+</script>
+</body>
+</html>
