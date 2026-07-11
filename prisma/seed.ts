@@ -21,7 +21,7 @@ const IMAGES_OUT_DIR = path.join(PROJECT_ROOT, "public", "uploads", "games");
 const IMAGE_EXTENSIONS = new Set([".jpg", ".jpeg", ".png", ".webp"]);
 
 async function seedSlots() {
-  const days = [DAYS.D17, DAYS.D18];
+  const days = [DAYS.D18, DAYS.D19];
   let count = 0;
 
   for (const day of days) {

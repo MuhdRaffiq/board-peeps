@@ -10,7 +10,7 @@ export function Footer() {
           <div className="text-sm">
             <p className="font-extrabold">
               <span className="text-blue">Board</span> <span className="text-orange">Peeps</span>
-              <span className="text-ink-soft font-semibold"> · 17–18 July</span>
+              <span className="text-ink-soft font-semibold"> · 18–19 July</span>
             </p>
             <p className="text-ink-soft text-xs font-semibold">Eco Ardence · WhatsApp 011-1180 8838</p>
           </div>

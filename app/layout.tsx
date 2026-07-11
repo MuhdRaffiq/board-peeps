@@ -19,7 +19,7 @@ const nunito = Nunito({
 
 export const metadata: Metadata = {
   title: "Board Peeps — Book Your Session",
-  description: "Two days, four tables. Book your board game session at Board Peeps, 17–18 July, Eco Ardence.",
+  description: "Two days, four tables. Book your board game session at Board Peeps, 18–19 July, Eco Ardence.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

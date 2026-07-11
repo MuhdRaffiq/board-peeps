@@ -1,8 +1,8 @@
 // Single source of truth for seeded slots + game library, per the project spec.
 
 export const DAYS = {
-  D17: "2026-07-17",
   D18: "2026-07-18",
+  D19: "2026-07-19",
 } as const;
 
 export const SESSION_TIMES: Record<number, { start: string; end: string }> = {
@@ -36,10 +36,10 @@ export interface HeavyBlockSeed {
 
 // The ONLY four Table 4 slots that exist. Each spans 3 sessions (6 hours).
 export const HEAVY_BLOCKS: HeavyBlockSeed[] = [
-  { day: DAYS.D17, startSession: 1, gameTitle: "Hegemony", maxPlayers: 4 },
-  { day: DAYS.D17, startSession: 4, gameTitle: "Eclipse: Second Dawn for the Galaxy", maxPlayers: 6 },
-  { day: DAYS.D18, startSession: 1, gameTitle: "Lost Ruins of Arnak", maxPlayers: 4 },
-  { day: DAYS.D18, startSession: 4, gameTitle: "Nemesis Retaliation", maxPlayers: 5 },
+  { day: DAYS.D18, startSession: 1, gameTitle: "Hegemony", maxPlayers: 4 },
+  { day: DAYS.D18, startSession: 4, gameTitle: "Eclipse: Second Dawn for the Galaxy", maxPlayers: 6 },
+  { day: DAYS.D19, startSession: 1, gameTitle: "Lost Ruins of Arnak", maxPlayers: 4 },
+  { day: DAYS.D19, startSession: 4, gameTitle: "Nemesis Retaliation", maxPlayers: 5 },
 ];
 
 export type GameOwner = "Aidiel" | "Raffiq";

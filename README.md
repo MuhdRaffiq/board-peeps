@@ -1,6 +1,6 @@
 # Board Peeps
 
-Booking site for the Board Peeps two-day board game event (17–18 July, Eco Ardence).
+Booking site for the Board Peeps two-day board game event (18–19 July, Eco Ardence).
 Guests browse session slots across 4 tables, build a multi-slot booking with live
 pricing, and submit it — the organizer confirms manually over WhatsApp, which locks
 the seats.
