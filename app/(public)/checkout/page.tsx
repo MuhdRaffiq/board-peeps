@@ -24,7 +24,7 @@ export default function CheckoutPage() {
   }, []);
 
   useEffect(() => {
-    if (ready && items.length === 0) router.replace("/");
+    if (ready && items.length === 0) router.replace("/events");
   }, [ready, items.length, router]);
 
   if (items.length === 0) return null;
@@ -65,7 +65,7 @@ export default function CheckoutPage() {
 
   return (
     <div className="animate-rise mx-auto max-w-[560px] px-4 py-8">
-      <Link href="/" className="text-ink-soft hover:text-orange mb-4 inline-block text-sm font-bold">
+      <Link href="/events" className="text-ink-soft hover:text-orange mb-4 inline-block text-sm font-bold">
         ← Back
       </Link>
       <h1 className="font-display text-[27px] font-bold">Almost there!</h1>

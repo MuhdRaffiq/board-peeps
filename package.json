@@ -10,15 +10,20 @@
     "typecheck": "tsc --noEmit",
     "db:seed": "tsx prisma/seed.ts",
     "db:push": "prisma db push",
-    "hash-password": "tsx scripts/hash-password.ts"
+    "hash-password": "tsx scripts/hash-password.ts",
+    "db:seed-shop": "tsx prisma/seed-shop.ts",
+    "test": "tsx --test lib/**/*.test.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
+    "@react-three/fiber": "^9.8.2",
+    "@vercel/blob": "^3.0.1",
     "bcryptjs": "^3.0.3",
     "next": "16.2.10",
     "react": "19.2.7",
     "react-dom": "19.2.7",
     "sharp": "^0.35.3",
+    "three": "^0.188.0",
     "zod": "^4.1.13"
   },
   "devDependencies": {
@@ -27,6 +32,7 @@
     "@types/node": "^26.1.1",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
+    "@types/three": "^0.188.0",
     "prisma": "^6.19.3",
     "tailwindcss": "^4.3.2",
     "tsx": "^4.20.6",

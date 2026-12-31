@@ -38,3 +38,8 @@ export function slotTableLabel(slot: Pick<Slot, "tableNumber" | "isHeavy" | "gam
 export function lineTotal(pricePerPersonRM: number, headcount: number): number {
   return pricePerPersonRM * headcount;
 }
+
+/** Today as "YYYY-MM-DD" where the events happen, whatever the server's clock is set to. */
+export function todayInMalaysia(): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kuala_Lumpur" }).format(new Date());
+}

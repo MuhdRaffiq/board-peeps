@@ -18,8 +18,9 @@ const nunito = Nunito({
 });
 
 export const metadata: Metadata = {
-  title: "Board Peeps — Book Your Session",
-  description: "Two days, four tables. Book your board game session at Board Peeps, 18–19 July, Eco Ardence.",
+  metadataBase: new URL("https://www.boardpeeps.com"),
+  title: { default: "Board Peeps | Heavy board games, reviewed", template: "%s | Board Peeps" },
+  description: "Heavy board games from people who play them. Read our take, then ask us to get the game for you.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

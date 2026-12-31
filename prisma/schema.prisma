@@ -101,3 +101,81 @@ model Game {
 
   @@unique([title, owner])
 }
+
+// ---------------------------------------------------------------------------
+// Shop. Separate from the event library's Game table: the library is "what is
+// on our shelves", a Product is "what we review and can order in for you".
+// ---------------------------------------------------------------------------
+
+enum Availability {
+  AVAILABLE // a supplier has it — visitors can request to buy
+  OUT_OF_STOCK // visitors can ask to be told when it is back
+  COMING_SOON // on the list, not reviewed or sourced yet
+}
+
+enum ShopRequestStatus {
+  NEW
+  QUOTED
+  PAID
+  ORDERED
+  DELIVERED
+  WAITING // no stock yet — nothing charged
+  CANCELLED
+}
+
+model Product {
+  id              String          @id @default(cuid())
+  slug            String          @unique
+  title           String
+  availability    Availability    @default(COMING_SOON)
+  priceRM         Int? // estimate shown publicly; final price is quoted on request
+  complexity      GameComplexity?
+  players         String? // "2–4"
+  playTime        String? // "3 hours"
+  verdict         String? // one-line take
+  review          String? // blank lines separate paragraphs
+  goodFor         String? // one item per line
+  skipIf          String? // one item per line
+  complexityScore Int? // 1..5
+  cinemaScore     Int? // 1..5, "Absolute cinema"
+  imageUrl        String?
+  instagramUrl    String?
+  hasPreview      Boolean         @default(false)
+  isPublished     Boolean         @default(true)
+  sortOrder       Int             @default(100)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  requests ShopRequest[]
+
+  @@index([isPublished, sortOrder])
+}
+
+model ShopRequest {
+  id            String            @id @default(cuid())
+  productId     String
+  product       Product           @relation(fields: [productId], references: [id])
+  status        ShopRequestStatus @default(NEW)
+  customerName  String
+  customerPhone String
+  deliveryArea  String
+  customerNote  String?
+  // Admin only — never sent to public pages.
+  supplier      String?
+  costRM        Int?
+  soldRM        Int?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  @@index([status])
+  @@index([productId])
+}
+
+// Anonymous counters: no visitor id, no IP.
+model SiteEvent {
+  id        String   @id @default(cuid())
+  type      String
+  createdAt DateTime @default(now())
+
+  @@index([type])
+}

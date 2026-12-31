@@ -82,10 +82,10 @@ export function GameDetailModal({
           )}
 
           <Link
-            href="/"
+            href="/events"
             className="btn-hard bg-blue mt-5 block rounded-full py-3 text-center text-sm font-extrabold text-white"
           >
-            Book a table to play it →
+            See our events →
           </Link>
         </div>
       </div>

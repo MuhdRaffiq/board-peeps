@@ -1,9 +1,36 @@
 # Board Peeps
 
-Booking site for the Board Peeps two-day board game event (18–19 July, Eco Ardence).
-Guests browse session slots across 4 tables, build a multi-slot booking with live
-pricing, and submit it — the organizer confirms manually over WhatsApp, which locks
-the seats.
+A small shop for heavy board games, with our own reviews, a "Request to buy" flow over
+WhatsApp and a guided 3D turn of one game. The site started as the seat booking site for
+the July 2026 event; booking still works and now lives at `/events`.
+
+## Shop
+
+- **No stock of our own, no online payment.** A visitor requests a game, it is saved as a
+  `ShopRequest`, and WhatsApp opens with the reference. We confirm stock and price before
+  anyone pays. Requests for out of stock games are saved as "Waiting for stock".
+- **`Product` is separate from `Game`.** `Game` is the event library (what we own);
+  `Product` is what we review and can order in. Supplier, cost and selling price live on
+  `ShopRequest` and are only shown in the admin.
+- **Admin:** `/admin/requests` for requests and visit counts, `/admin/shop` for games,
+  prices, stock and reviews.
+- **3D turn (`/play`)**: private until `PREVIEW_PUBLIC="true"`. Before that, only a
+  logged-in organizer sees it. Don't switch it on until the publisher has agreed in
+  writing. Rules are in `lib/preview/fishing.ts`, the drawing in `components/play/`. All
+  names, art and wording there are ours; keep published game content out of it.
+- `npm run db:seed-shop` adds missing shop games and never overwrites admin edits.
+- `npm test` checks the 3D turn's rules.
+
+### Putting the shop live
+
+The new tables must exist **before** the new code is deployed, or the home page will fail.
+From your machine, on this branch, with `DATABASE_URL` pointing at the live database:
+
+1. `npx prisma db push` adds three tables (`Product`, `ShopRequest`, `SiteEvent`). It
+   changes nothing that exists; if it ever warns about data loss, stop.
+2. `npm run db:seed-shop` adds the first 15 games.
+3. Merge and deploy.
+4. In Vercel, connect a public Blob store so photo uploads from the admin work.
 
 ## Stack
 
@@ -40,6 +67,8 @@ Copy `.env.example` to `.env` and fill in:
 | `ADMIN_EMAIL` | The one admin account's email |
 | `ADMIN_PASSWORD_HASH` | bcrypt hash of the admin password — generate with `npm run hash-password -- "your-password"` |
 | `SESSION_SECRET` | Random string used to sign the admin session cookie |
+| `PREVIEW_PUBLIC` | Set to `true` to show the 3D turn to everyone. Leave unset until the publisher agrees |
+| `BLOB_STORE_ID` / `BLOB_READ_WRITE_TOKEN` | Set by Vercel when a Blob store is connected; used for uploaded photos |
 | `MY_WHATSAPP_NUMBER` | International format, no `+`, no spaces (e.g. `60123456789`) — the organizer's WhatsApp, used to build the `wa.me` confirmation link |
 
 **Important gotcha:** bcrypt hashes are full of `$` characters (e.g.
@@ -67,8 +96,8 @@ match.
   abbreviated filenames like `hr.webp` → "HR The Toxic Workplace", then a small
   edit-distance fallback for typos), resizes to ~800px wide via `sharp`, and prints
   a matched/unmatched report after every seed run.
-- `app/(public)/` — guest-facing pages (slot browser, checkout, booking
-  confirmation, game library)
+- `app/(public)/` — guest-facing pages (home, shop, reviews, 3D turn, events, checkout,
+  booking confirmation, game library)
 - `app/admin/` — "The GM's Den": slots overview, bookings (confirm/reject with a
   capacity guard), game library CRUD. Protected by `proxy.ts` (Next's middleware
   convention, renamed in this Next version) checking the session cookie.
@@ -94,8 +123,8 @@ change.
 
 ## Uploaded game images
 
-Bulk-imported covers (from `game-images/` at seed time) and admin-uploaded covers
-both land in `public/uploads/games/`, resized to ~800px wide. The upload API route
+Bulk-imported covers (from `game-images/` at seed time) and local admin uploads land in `public/uploads/games/`. On Vercel, where that folder is read-only,
+admin uploads go to the connected Blob store instead. The upload API route
 (`app/api/admin/games/upload/route.ts`) sits under `/api/admin/*`, which the
 `proxy.ts` middleware rejects with 401 unless the admin session cookie is present —
 so uploads are never possible from an unauthenticated request.

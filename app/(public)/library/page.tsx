@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { LibraryBrowser } from "@/components/LibraryBrowser";
 
 export const metadata = {
-  title: "Board Peeps — Game Library",
+  title: "Game Library",
 };
 
 // The admin can add/edit games at any time — never prerender this.

@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  --breakpoint-bp: 900px;
+  --breakpoint-bp: 56.25rem; /* 900px, in rem so it sorts after sm: */
 
   --font-display: var(--font-baloo), "Baloo 2", sans-serif;
   --font-body: var(--font-nunito), "Nunito", sans-serif;
@@ -87,4 +87,36 @@ body {
 
 * {
   scrollbar-color: var(--color-blue-outline) transparent;
+}
+
+/* Game boxes: a cover with a visible side and bottom, like a box on a shelf. */
+.game-box {
+  position: relative;
+  border-radius: 6px;
+  box-shadow:
+    1px 1px 0 var(--box-edge, #0a4f78),
+    2px 2px 0 var(--box-edge, #0a4f78),
+    3px 3px 0 var(--box-edge, #0a4f78),
+    4px 4px 0 var(--box-edge, #0a4f78),
+    5px 5px 0 var(--box-edge, #0a4f78),
+    6px 6px 0 var(--box-edge, #0a4f78);
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--color-orange);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

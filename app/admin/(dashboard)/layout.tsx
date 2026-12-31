@@ -6,7 +6,10 @@ import { LogoutButton } from "@/components/admin/LogoutButton";
 export const dynamic = "force-dynamic";
 
 export default async function AdminDashboardLayout({ children }: { children: React.ReactNode }) {
-  const pendingCount = await prisma.booking.count({ where: { status: "PENDING" } });
+  const [pendingCount, newRequests] = await Promise.all([
+    prisma.booking.count({ where: { status: "PENDING" } }),
+    prisma.shopRequest.count({ where: { status: "NEW" } }),
+  ]);
 
   return (
     <div className="bg-page min-h-screen">
@@ -18,7 +21,8 @@ export default async function AdminDashboardLayout({ children }: { children: Rea
               <div>
                 <h1 className="font-display text-xl font-bold">The GM&apos;s Den</h1>
                 <p className="text-ink-soft text-xs font-semibold">
-                  {pendingCount} booking{pendingCount === 1 ? "" : "s"} waiting for your thumbs-up
+                  {newRequests} new shop request{newRequests === 1 ? "" : "s"}, {pendingCount} booking
+                  {pendingCount === 1 ? "" : "s"} waiting
                 </p>
               </div>
             </div>

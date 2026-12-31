@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getConfirmedHeadcountBySlot } from "@/lib/get-slots";
+import { todayInMalaysia } from "@/lib/slots";
 
 const bookingSchema = z.object({
   customerName: z.string().trim().min(1).max(120),
@@ -38,6 +39,9 @@ export async function POST(request: Request) {
 
   for (const item of items) {
     const slot = slotById.get(item.slotId)!;
+    if (slot.day < todayInMalaysia()) {
+      return NextResponse.json({ error: "That event has already finished." }, { status: 409 });
+    }
     if (!slot.isActive) {
       return NextResponse.json({ error: `${slot.gameTitle ?? `Table ${slot.tableNumber}`} is no longer available.` }, { status: 409 });
     }
