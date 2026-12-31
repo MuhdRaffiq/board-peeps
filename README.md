@@ -17,7 +17,9 @@ the July 2026 event; booking still works and now lives at `/events`.
 - **3D turn (`/play`)**: private until `PREVIEW_PUBLIC="true"`. Before that, only a
   logged-in organizer sees it. Don't switch it on until the publisher has agreed in
   writing. Rules are in `lib/preview/fishing.ts`, the drawing in `components/play/`. All
-  names, art and wording there are ours; keep published game content out of it.
+  names, art and wording there are ours; keep published game content out of it. Every
+  printed surface is drawn in `components/play/art.ts`, where the publisher's pictures can
+  replace ours by name once they agree.
 - `npm run db:seed-shop` adds missing shop games and never overwrites admin edits.
 - `npm test` checks the 3D turn's rules.
 
