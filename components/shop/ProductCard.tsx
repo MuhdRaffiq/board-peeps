@@ -12,7 +12,7 @@ export function ProductCard({ product }: { product: PublicProduct }) {
           slug={product.slug}
           title={product.title}
           imageUrl={product.imageUrl}
-          sizes="(min-width: 900px) 270px, 45vw"
+          sizes="(min-width: 900px) 370px, 45vw"
           dimmed={product.availability === "OUT_OF_STOCK"}
         />
       </div>

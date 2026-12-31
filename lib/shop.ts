@@ -59,3 +59,9 @@ export function requestWhatsAppUrl(input: {
   ].join("\n");
   return `https://wa.me/${input.number}?text=${encodeURIComponent(text)}`;
 }
+
+// Shown beside the request form and on "How it works". Estimates based on our
+// suppliers' published shipping terms; the confirmed quote always wins.
+export const DELIVERY_COST =
+  "Usually free in West Malaysia. Sabah and Sarawak may cost extra. We tell you the exact amount before you pay.";
+export const DELIVERY_TIME = "Usually within a week of paying. We give you an estimated date with the final price.";

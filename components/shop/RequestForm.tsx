@@ -45,12 +45,13 @@ export function RequestForm({
     return (
       <div role="status" className="animate-rise">
         <h2 className="font-display text-[26px] leading-tight font-bold">
-          {buying ? "Request saved" : "You're on the list"}
+          {buying ? "One last step" : "You're on the list"}
         </h2>
         <p className="mt-2 font-semibold">
+          {buying && "Send us your request on WhatsApp so we can start. "}
           Your reference is <strong className="font-black">{done.reference}</strong>.{" "}
           {buying
-            ? "Send it to us on WhatsApp. We'll check stock and reply with the final price and delivery date. You pay nothing until then."
+            ? "We'll check stock and reply with the final price and delivery date. You pay nothing until then."
             : `Send it to us on WhatsApp so we can message you when ${title} is in stock. Nothing is charged.`}
         </p>
         <a

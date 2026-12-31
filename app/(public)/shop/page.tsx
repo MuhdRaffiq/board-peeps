@@ -1,4 +1,5 @@
 import { getProducts } from "@/lib/get-products";
+import { NextList } from "@/components/shop/NextList";
 import { ProductCard } from "@/components/shop/ProductCard";
 
 export const metadata = {
@@ -7,10 +8,13 @@ export const metadata = {
 };
 export const dynamic = "force-dynamic";
 
-const ORDER = { AVAILABLE: 0, OUT_OF_STOCK: 1, COMING_SOON: 2 };
-
 export default async function ShopPage() {
-  const products = [...(await getProducts())].sort((a, b) => ORDER[a.availability] - ORDER[b.availability]);
+  const products = await getProducts();
+  const main = [
+    ...products.filter((p) => p.availability === "AVAILABLE"),
+    ...products.filter((p) => p.availability === "OUT_OF_STOCK"),
+  ];
+  const next = products.filter((p) => p.availability === "COMING_SOON");
 
   return (
     <div className="mx-auto max-w-[1200px] px-4 py-10">
@@ -18,14 +22,22 @@ export default async function ShopPage() {
       <p className="mt-2 max-w-[60ch] text-[17px] font-semibold">
         A short list on purpose. Prices are estimates until we confirm stock with our supplier.
       </p>
-      {products.length === 0 ? (
-        <p className="mt-10 font-bold">No games are listed yet. Check back soon.</p>
-      ) : (
-        <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-9 sm:grid-cols-3 bp:grid-cols-4 bp:gap-x-8">
-          {products.map((p) => (
+      {products.length === 0 && <p className="mt-10 font-bold">No games are listed yet. Check back soon.</p>}
+      {main.length > 0 && (
+        <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-9 sm:grid-cols-3 bp:gap-x-12">
+          {main.map((p) => (
             <ProductCard key={p.id} product={p} />
           ))}
         </div>
+      )}
+      {next.length > 0 && (
+        <section className="mt-16">
+          <h2 className="font-display text-[28px] leading-tight font-bold">Next on our table</h2>
+          <p className="mt-1.5 max-w-[60ch] text-[17px] font-semibold">
+            Coming soon. Open a game to hear from us when we can get it.
+          </p>
+          <NextList products={next} />
+        </section>
       )}
     </div>
   );

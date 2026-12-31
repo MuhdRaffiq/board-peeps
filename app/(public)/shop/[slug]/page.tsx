@@ -3,13 +3,20 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProduct } from "@/lib/get-products";
 import { canSeePreview } from "@/lib/preview-access";
-import { lines } from "@/lib/shop";
+import { DELIVERY_COST, DELIVERY_TIME, lines } from "@/lib/shop";
 import { GameBox } from "@/components/shop/GameBox";
 import { AvailabilityTag, Score } from "@/components/shop/bits";
 import { RequestForm } from "@/components/shop/RequestForm";
 import { Tracker } from "@/components/shop/Tracker";
 
 export const dynamic = "force-dynamic";
+
+const BUYING_FACTS = [
+  ["Delivery cost", DELIVERY_COST],
+  ["Delivery time", DELIVERY_TIME],
+  ["Refunds", "If it sells out after you've paid, you get a full refund."],
+  ["Damaged or missing parts", "Tell us within 3 days, with photos, and we'll sort out a replacement."],
+];
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -149,9 +156,27 @@ export default async function GamePage({ params }: Props) {
             </a>
           )}
         </section>
-        <section id="request" className="bg-blue-tint relative scroll-mt-24 self-start overflow-hidden rounded-[22px] p-5 sm:p-8">
-          <RequestForm productId={product.id} title={product.title} availability={product.availability} />
-        </section>
+        <div className="self-start">
+          <section id="request" className="bg-blue-tint relative scroll-mt-24 overflow-hidden rounded-[22px] p-5 sm:p-8">
+            <RequestForm productId={product.id} title={product.title} availability={product.availability} />
+          </section>
+          {buying && (
+            <section className="mt-8 px-5 sm:px-8">
+              <h2 className="font-display text-[22px] leading-tight font-bold">Delivery and refunds</h2>
+              <dl className="mt-3 space-y-3.5 text-[16px]">
+                {BUYING_FACTS.map(([k, v]) => (
+                  <div key={k}>
+                    <dt className="font-black">{k}</dt>
+                    <dd className="font-semibold">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+              <Link href="/how-it-works" className="text-blue-dark mt-4 inline-block font-black underline underline-offset-4">
+                How buying works
+              </Link>
+            </section>
+          )}
+        </div>
       </div>
     </>
   );

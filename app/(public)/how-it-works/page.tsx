@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DELIVERY_COST, DELIVERY_TIME } from "@/lib/shop";
 
 export const metadata = {
   title: "How it works",
@@ -13,6 +14,10 @@ const SECTIONS = [
   {
     title: "You pay after we confirm",
     text: "We reply on WhatsApp within 1 working day with the final price, delivery cost and an estimated delivery date. That quote holds for 24 hours. The price on a game page is an estimate until then.",
+  },
+  {
+    title: "Delivery",
+    text: `${DELIVERY_COST} ${DELIVERY_TIME}`,
   },
   {
     title: "If it sells out",

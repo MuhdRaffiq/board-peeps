@@ -2,10 +2,21 @@ import Link from "next/link";
 import { getProducts } from "@/lib/get-products";
 import { canSeePreview } from "@/lib/preview-access";
 import { GameBox } from "@/components/shop/GameBox";
+import { NextList } from "@/components/shop/NextList";
 import { AvailabilityTag, Score, facts } from "@/components/shop/bits";
 
 // Games, prices and stock are edited in the admin — never prerender this.
 export const dynamic = "force-dynamic";
+
+// Where each box sits in the hero, by how many there are.
+const HERO: Record<number, string[]> = {
+  2: ["top-[2%] left-[2%] z-10 w-[52%] rotate-[-5deg]", "right-[2%] bottom-[3%] z-20 w-[48%] rotate-[7deg]"],
+  3: [
+    "top-[14%] left-[26%] z-20 w-[50%] rotate-[-3deg]",
+    "top-[2%] left-0 z-10 w-[38%] rotate-[-10deg]",
+    "right-[2%] bottom-[2%] z-10 w-[40%] rotate-[8deg]",
+  ],
+};
 
 const STEPS = [
   { title: "Request a game", text: "Tell us which game and where you are. Nothing to pay yet." },
@@ -18,7 +29,8 @@ export default async function HomePage() {
   const available = products.filter((p) => p.availability === "AVAILABLE");
   const reviewed = products.filter((p) => p.review && p.availability === "OUT_OF_STOCK");
   const next = products.filter((p) => p.availability === "COMING_SOON");
-  const shelf = products.filter((p) => p.imageUrl).slice(0, 3);
+  // Lead with games people can buy; fall back to the top of the list if too few are.
+  const shelf = (available.length >= 2 ? available : products).slice(0, 3);
   const playable = preview ? products.find((p) => p.hasPreview) : undefined;
 
   return (
@@ -50,7 +62,7 @@ export default async function HomePage() {
               )}
             </div>
           </div>
-          {shelf.length === 3 && (
+          {HERO[shelf.length] && (
             <div className="relative mx-auto aspect-[5/4] w-full max-w-[520px]">
               {shelf.map((p, i) => (
                 <Link
@@ -58,11 +70,7 @@ export default async function HomePage() {
                   href={`/shop/${p.slug}`}
                   aria-label={p.title}
                   className={`absolute block transition-transform duration-200 hover:-translate-y-2 ${
-                    [
-                      "top-[14%] left-[26%] z-20 w-[50%] rotate-[-3deg]",
-                      "top-[2%] left-0 z-10 w-[38%] rotate-[-10deg]",
-                      "right-[2%] bottom-[2%] z-10 w-[40%] rotate-[8deg]",
-                    ][i]
+                    HERO[shelf.length][i]
                   }`}
                 >
                   <GameBox {...p} sizes="(min-width: 900px) 270px, 50vw" priority />
@@ -177,18 +185,7 @@ export default async function HomePage() {
         <section className="bg-white">
           <div className="mx-auto max-w-[1200px] px-4 py-14">
             <h2 className="font-display text-[32px] leading-tight font-bold">Next on our table</h2>
-            <ul className="mt-6 flex flex-wrap gap-2.5">
-              {next.map((p) => (
-                <li key={p.id}>
-                  <Link
-                    href={`/shop/${p.slug}`}
-                    className="border-blue-outline hover:bg-blue-dark hover:border-blue-dark block rounded-full border-2 px-4 py-2.5 font-extrabold hover:text-white"
-                  >
-                    {p.title}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <NextList products={next} />
           </div>
         </section>
       )}
