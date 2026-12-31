@@ -3,20 +3,14 @@ import { getProducts } from "@/lib/get-products";
 import { canSeePreview } from "@/lib/preview-access";
 import { GameBox } from "@/components/shop/GameBox";
 import { NextList } from "@/components/shop/NextList";
+import { ProductCard } from "@/components/shop/ProductCard";
 import { AvailabilityTag, Score, facts } from "@/components/shop/bits";
 
 // Games, prices and stock are edited in the admin — never prerender this.
 export const dynamic = "force-dynamic";
 
-// Where each box sits in the hero, by how many there are.
-const HERO: Record<number, string[]> = {
-  2: ["top-[2%] left-[2%] z-10 w-[52%] rotate-[-5deg]", "right-[2%] bottom-[3%] z-20 w-[48%] rotate-[7deg]"],
-  3: [
-    "top-[14%] left-[26%] z-20 w-[50%] rotate-[-3deg]",
-    "top-[2%] left-0 z-10 w-[38%] rotate-[-10deg]",
-    "right-[2%] bottom-[2%] z-10 w-[40%] rotate-[8deg]",
-  ],
-};
+// Where the two lead boxes sit in the hero.
+const HERO = ["top-[2%] left-[2%] z-10 w-[52%] rotate-[-5deg]", "right-[2%] bottom-[3%] z-20 w-[48%] rotate-[7deg]"];
 
 const STEPS = [
   { title: "Request a game", text: "Tell us which game and where you are. Nothing to pay yet." },
@@ -30,7 +24,10 @@ export default async function HomePage() {
   const reviewed = products.filter((p) => p.review && p.availability === "OUT_OF_STOCK");
   const next = products.filter((p) => p.availability === "COMING_SOON");
   // Lead with games people can buy; fall back to the top of the list if too few are.
-  const shelf = (available.length >= 2 ? available : products).slice(0, 3);
+  const shelf = (available.length >= 2 ? available : products).slice(0, 2);
+  // Give the reviewed games room, then show a few more, real box photos first.
+  const featured = available.filter((p) => p.review);
+  const more = available.filter((p) => !p.review).sort((a, b) => Number(!a.imageUrl) - Number(!b.imageUrl));
   const playable = preview ? products.find((p) => p.hasPreview) : undefined;
 
   return (
@@ -62,7 +59,7 @@ export default async function HomePage() {
               )}
             </div>
           </div>
-          {HERO[shelf.length] && (
+          {shelf.length === 2 && (
             <div className="relative mx-auto aspect-[5/4] w-full max-w-[520px]">
               {shelf.map((p, i) => (
                 <Link
@@ -70,7 +67,7 @@ export default async function HomePage() {
                   href={`/shop/${p.slug}`}
                   aria-label={p.title}
                   className={`absolute block transition-transform duration-200 hover:-translate-y-2 ${
-                    HERO[shelf.length][i]
+                    HERO[i]
                   }`}
                 >
                   <GameBox {...p} sizes="(min-width: 900px) 270px, 50vw" priority />
@@ -85,30 +82,42 @@ export default async function HomePage() {
         <section className="bg-white">
           <div className="mx-auto max-w-[1200px] px-4 py-14">
             <h2 className="font-display text-[32px] leading-tight font-bold">We can get these for you now</h2>
-            <div className="mt-8 grid gap-x-12 gap-y-12 bp:grid-cols-2">
-              {available.map((p) => (
-                <article key={p.id} className="grid grid-cols-[2fr_3fr] items-center gap-5 sm:gap-7">
-                  <Link href={`/shop/${p.slug}`} tabIndex={-1} aria-hidden="true">
-                    <GameBox {...p} sizes="(min-width: 900px) 220px, 38vw" />
-                  </Link>
-                  <div>
-                    <h3 className="font-display text-[22px] leading-tight font-bold sm:text-[26px]">{p.title}</h3>
-                    <p className="text-ink-soft mt-1 text-[14px] font-semibold">{facts(p)}</p>
-                    {p.verdict && <p className="mt-3 text-[17px] leading-snug font-bold">“{p.verdict}”</p>}
-                    <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3">
-                      {p.priceRM != null && <span className="text-[22px] font-black">RM{p.priceRM}</span>}
-                      <Link
-                        href={`/shop/${p.slug}`}
-                        className="btn-hard bg-blue-dark rounded-full px-5 py-2.5 font-extrabold text-white"
-                        style={{ "--btn-shadow-color": "#04436a" } as React.CSSProperties}
-                      >
-                        See the game
-                      </Link>
+            {featured.length > 0 && (
+              <div className="mt-8 grid gap-x-12 gap-y-12 bp:grid-cols-2">
+                {featured.map((p) => (
+                  <article key={p.id} className="grid grid-cols-[2fr_3fr] items-center gap-5 sm:gap-7">
+                    <Link href={`/shop/${p.slug}`} tabIndex={-1} aria-hidden="true">
+                      <GameBox {...p} sizes="(min-width: 900px) 220px, 38vw" />
+                    </Link>
+                    <div>
+                      <h3 className="font-display text-[22px] leading-tight font-bold sm:text-[26px]">{p.title}</h3>
+                      <p className="text-ink-soft mt-1 text-[14px] font-semibold">{facts(p)}</p>
+                      {p.verdict && <p className="mt-3 text-[17px] leading-snug font-bold">“{p.verdict}”</p>}
+                      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3">
+                        {p.priceRM != null && <span className="text-[22px] font-black">RM{p.priceRM}</span>}
+                        <Link
+                          href={`/shop/${p.slug}`}
+                          className="btn-hard bg-blue-dark rounded-full px-5 py-2.5 font-extrabold text-white"
+                          style={{ "--btn-shadow-color": "#04436a" } as React.CSSProperties}
+                        >
+                          See the game
+                        </Link>
+                      </div>
                     </div>
-                  </div>
-                </article>
-              ))}
-            </div>
+                  </article>
+                ))}
+              </div>
+            )}
+            {more.length > 0 && (
+              <div className="mt-12 grid grid-cols-2 gap-x-5 gap-y-9 bp:grid-cols-4 bp:gap-x-8">
+                {more.slice(0, 4).map((p) => (
+                  <ProductCard key={p.id} product={p} />
+                ))}
+              </div>
+            )}
+            <Link href="/shop" className="text-blue-dark mt-10 inline-block text-[17px] font-black underline underline-offset-4">
+              See the whole shop
+            </Link>
           </div>
         </section>
       )}

@@ -20,7 +20,7 @@ export interface ProductSeed {
 
 // Review text comes from Raffiq's own Instagram captions, lightly trimmed of
 // hashtags and emoji. Do not pad it out with opinions nobody at Board Peeps
-// has given. Prices and stock are supplier shelf prices on 31 Dec 2026.
+// has given. Prices and stock are Meeples' normal shelf prices on 31 Dec 2026.
 export const PRODUCTS: ProductSeed[] = [
   {
     slug: "hegemony",
@@ -91,14 +91,15 @@ export const PRODUCTS: ProductSeed[] = [
     playTime: "3 hours",
     imageUrl: "/uploads/games/nemesis-retaliation.jpg",
   },
-  { slug: "twilight-imperium-4", title: "Twilight Imperium (Fourth Edition)", availability: "COMING_SOON", players: "3–6", playTime: "4 hours or more" },
-  { slug: "the-old-kings-crown", title: "The Old King's Crown", availability: "COMING_SOON" },
-  { slug: "world-order", title: "World Order", availability: "COMING_SOON", players: "2–4", playTime: "3 hours" },
-  { slug: "eclipse-second-dawn", title: "Eclipse: Second Dawn for the Galaxy", availability: "COMING_SOON", complexity: "Heavy", players: "2–6", imageUrl: "/uploads/games/eclipse.jpg" },
+  { slug: "twilight-imperium-4", title: "Twilight Imperium (Fourth Edition)", availability: "AVAILABLE", priceRM: 799, players: "3–6", playTime: "4 hours or more" },
+  { slug: "the-old-kings-crown", title: "The Old King's Crown", availability: "AVAILABLE", priceRM: 469, players: "1–4", playTime: "2 hours" },
+  { slug: "world-order", title: "World Order", availability: "AVAILABLE", priceRM: 369, players: "2–4", playTime: "3 hours" },
+  { slug: "eclipse-second-dawn", title: "Eclipse: Second Dawn for the Galaxy", availability: "AVAILABLE", priceRM: 869, complexity: "Heavy", players: "2–6", imageUrl: "/uploads/games/eclipse.jpg" },
   { slug: "clash-of-cultures", title: "Clash of Cultures: Monumental Edition", availability: "COMING_SOON", players: "2–4", playTime: "3 hours" },
-  { slug: "seti", title: "SETI: Search for Extraterrestrial Intelligence", availability: "COMING_SOON", players: "1–4", playTime: "2 hours" },
-  { slug: "lost-ruins-of-arnak", title: "Lost Ruins of Arnak", availability: "COMING_SOON", complexity: "Heavy", players: "1–4", playTime: "2 hours", imageUrl: "/uploads/games/lost-ruins-of-arnak.jpg" },
+  { slug: "seti", title: "SETI: Search for Extraterrestrial Intelligence", availability: "AVAILABLE", priceRM: 399, players: "1–4", playTime: "2 hours" },
+  { slug: "lost-ruins-of-arnak", title: "Lost Ruins of Arnak", availability: "AVAILABLE", priceRM: 349, complexity: "Heavy", players: "1–4", playTime: "2 hours", imageUrl: "/uploads/games/lost-ruins-of-arnak.jpg" },
   { slug: "stardew-valley", title: "Stardew Valley: The Board Game", availability: "COMING_SOON", players: "1–4", playTime: "45 minutes" },
-  { slug: "iss-vanguard", title: "ISS Vanguard", availability: "COMING_SOON", players: "1–4", playTime: "2 hours" },
+  { slug: "iss-vanguard", title: "ISS Vanguard", availability: "AVAILABLE", priceRM: 849, players: "1–4", playTime: "2 hours" },
+  { slug: "john-company", title: "John Company: Second Edition", availability: "AVAILABLE", priceRM: 599, players: "1–6", playTime: "3 hours" },
   { slug: "parks", title: "Parks", availability: "COMING_SOON", complexity: "Medium", players: "1–5", playTime: "1 hour", imageUrl: "/uploads/games/parks.jpg" },
 ];
