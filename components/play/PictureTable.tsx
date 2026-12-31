@@ -1,38 +1,40 @@
-import { SEA, DEPTH_NAMES, target, type Turn } from "@/lib/preview/fishing";
+import { DieFace } from "@/components/play/DieFace";
+import { FISH_PATH } from "@/components/play/fishPath";
+import { DEPTH_NAMES, readyDice, type Turn } from "@/lib/preview/fishing";
 
-const WIDTH = { small: "34%", medium: "54%", large: "78%" };
+const WIDTH = { small: "38%", medium: "78%", large: "125%" };
 
 /** The same table drawn flat, for devices that can't show 3D. */
 export function PictureTable({ turn }: { turn: Turn }) {
-  const shown = target(turn);
+  const depth = turn.hook?.depth ?? turn.depth;
   return (
     <div className="flex h-full flex-col justify-center gap-4 bg-[#0d4d78] p-5" aria-hidden="true">
-      <p className="font-display text-center text-[22px] font-bold text-white">{DEPTH_NAMES[turn.depth]}</p>
-      <div className="mx-auto grid w-full max-w-[520px] grid-cols-3 gap-3">
-        {SEA[turn.depth].map((shoal, i) => (
-          <div key={i} className="flex aspect-[4/3] items-center justify-center rounded-xl border-4 border-[#e9dcc0] bg-[#9fdcf0]">
-            <svg viewBox="-70 -45 140 90" style={{ width: WIDTH[shoal.shadow] }}>
-              <path
-                d="M-62 30L-36 0L-62-30Q-45-12-28-8Q20-42 62 0Q20 42-28 8Q-45 12-62 30Z"
-                fill={shown === shoal && turn.result !== "escaped" ? shoal.creature.color : "#04263a"}
-              />
-            </svg>
-          </div>
-        ))}
-      </div>
-      <div className="flex justify-center gap-3">
-        {turn.dice
-          .filter((d) => d.state !== "gone")
-          .map((d) => (
-            <span
-              key={d.id}
-              className={`flex h-12 w-12 items-center justify-center rounded-xl text-xl font-black text-[#1f2d3a] ${
-                d.state === "chosen" ? "bg-orange" : "bg-[#fffaf0]"
+      <p className="font-display text-center text-[22px] font-bold text-white">{DEPTH_NAMES[depth]}</p>
+      <div className="mx-auto grid w-full max-w-[420px] grid-cols-3 gap-3">
+        {turn.sea[depth].map((fish, i) => {
+          const shown = turn.hook?.shoal === i;
+          return (
+            <div
+              key={fish.name}
+              className={`flex aspect-[3/4] items-center justify-center overflow-hidden rounded-xl border-4 ${
+                shown ? "border-orange bg-[#fff8e6]" : "border-white bg-[#5cc4e0]"
               }`}
             >
-              {turn.phase === "intro" || turn.phase === "roll" ? "?" : d.value}
-            </span>
-          ))}
+              <svg viewBox="-70 -45 140 90" className="max-w-none shrink-0" style={{ width: shown ? "78%" : WIDTH[fish.size] }}>
+                <path d={FISH_PATH} fill={shown ? fish.color : "#04263a"} />
+              </svg>
+            </div>
+          );
+        })}
+      </div>
+      <div className="flex justify-center gap-3">
+        {readyDice(turn).map((d) => (
+          <DieFace
+            key={d.id}
+            value={turn.phase === "intro" || turn.phase === "roll" ? "?" : d.value}
+            chosen={d.state === "chosen"}
+          />
+        ))}
       </div>
     </div>
   );

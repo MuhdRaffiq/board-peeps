@@ -3,9 +3,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
-import { SEA, target, type Action, type Depth, type Shoal, type Turn } from "@/lib/preview/fishing";
+import { FISH_PATH } from "@/components/play/fishPath";
+import { DIE_FACES, MADNESS, madnessTier, type Action, type Depth, type Fish, type Size, type Turn } from "@/lib/preview/fishing";
 
-// A low-detail tabletop built from plain shapes. No model or texture files.
+// A low-detail tabletop built from plain shapes and our own drawings. No model or
+// texture files, and nothing copied from the published game's art.
 
 const TIERS: { y: number; z: number; color: string }[] = [
   { y: 0, z: 0, color: "#3fb4d8" },
@@ -13,16 +15,8 @@ const TIERS: { y: number; z: number; color: string }[] = [
   { y: -1.8, z: 6.2, color: "#0d4d78" },
 ];
 const PILE_X = [-2.1, 0, 2.1];
-const TRAY = new THREE.Vector3(0, 0.2, 2.2);
-
-const PIPS: Record<number, [number, number][]> = {
-  1: [[0, 0]],
-  2: [[-1, -1], [1, 1]],
-  3: [[-1, -1], [0, 0], [1, 1]],
-  4: [[-1, -1], [1, -1], [-1, 1], [1, 1]],
-  5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]],
-  6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]],
-};
+const DICE_X = -1.35;
+const TRACK_X = 1.35;
 
 function useReducedMotion() {
   const [reduced] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -31,29 +25,51 @@ function useReducedMotion() {
 
 const ease = (delta: number, speed: number, reduced: boolean) => (reduced ? 1 : 1 - Math.exp(-speed * delta));
 
-function Pips({ value, position, rotation }: { value: number; position: [number, number, number]; rotation: [number, number, number] }) {
+type Draw = (ctx: CanvasRenderingContext2D, w: number, h: number) => void;
+
+/** A small picture drawn in code. */
+function useDrawing(w: number, h: number, draw: Draw, key: string) {
+  const texture = useMemo(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    draw(canvas.getContext("2d")!, w, h);
+    const t = new THREE.CanvasTexture(canvas);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 8;
+    return t;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` stands for everything `draw` depends on
+  }, [w, h, key]);
+  useEffect(() => () => texture.dispose(), [texture]);
+  return texture;
+}
+
+const DIE = { half: 0.27, body: 0.78, tip: 0.24, band: 0.24 };
+
+function DieNumber({ value, face }: { value: number; face: number }) {
+  const map = useDrawing(
+    96,
+    128,
+    (ctx, w, h) => {
+      ctx.fillStyle = "#1f2d3a";
+      ctx.font = '800 118px "Baloo 2", sans-serif';
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(String(value), w / 2, h / 2 + 8);
+    },
+    String(value)
+  );
   return (
-    <group position={position} rotation={rotation}>
-      {PIPS[value].map(([x, y], i) => (
-        <mesh key={i} position={[x * 0.17, y * 0.17, 0]}>
-          <circleGeometry args={[0.07, 16]} />
-          <meshBasicMaterial color="#1f2d3a" />
-        </mesh>
-      ))}
+    <group rotation={[0, (face * Math.PI) / 2, 0]}>
+      <mesh position={[0, 0.06, DIE.half + 0.003]}>
+        <planeGeometry args={[0.42, 0.56]} />
+        <meshBasicMaterial map={map} transparent />
+      </mesh>
     </group>
   );
 }
 
-/** Turn that brings each value to the top of the die. */
-const FACE_UP: Record<number, [number, number]> = {
-  1: [0, 0],
-  6: [Math.PI, 0],
-  2: [-Math.PI / 2, 0],
-  5: [Math.PI / 2, 0],
-  3: [0, Math.PI / 2],
-  4: [0, -Math.PI / 2],
-};
-
+/** A four-sided wooden post with pointed ends, lying on its side like the real dice. */
 function DieMesh({
   value,
   state,
@@ -72,58 +88,75 @@ function DieMesh({
   onPick: () => void;
 }) {
   const ref = useRef<THREE.Group>(null);
+  const spin = useRef<THREE.Group>(null);
   const clock = useRef(0);
   const reduced = useReducedMotion();
   useEffect(() => {
     clock.current = 0;
   }, [rolled]);
 
+  const x = home.x + (index - 1) * 0.72;
   useFrame((_, delta) => {
     const die = ref.current;
-    if (!die) return;
+    if (!die || !spin.current) return;
     clock.current += delta;
     const k = ease(delta, 9, reduced);
-    const tumbling = rolled && !reduced ? Math.max(0, 1 - clock.current / (0.8 + index * 0.12)) : 0;
-    const x = home.x + (index - 1.5) * 0.92;
-    const y = home.y + (state === "chosen" ? 0.55 : 0) + Math.abs(Math.sin(tumbling * 9)) * tumbling * 1.5;
+    const tumbling = rolled && !reduced ? Math.max(0, 1 - clock.current / (0.8 + index * 0.15)) : 0;
+    const y = home.y + (state === "chosen" ? 0.5 : 0) + Math.abs(Math.sin(tumbling * 9)) * tumbling * 1.4;
     die.position.x += (x - die.position.x) * k;
     die.position.y += (y - die.position.y) * (tumbling ? 1 : k);
     die.position.z += (home.z - die.position.z) * k;
-    const [rx, rz] = FACE_UP[value];
-    die.rotation.set(rx + tumbling * 14, 0, rz + tumbling * 11);
+    die.rotation.y = tumbling * 2.5;
+    // Turn the post on its long side until the rolled number is on top.
+    spin.current.rotation.y = -DIE_FACES.indexOf(value as (typeof DIE_FACES)[number]) * (Math.PI / 2) + tumbling * 16;
     const size = state === "gone" ? 0.001 : 1;
     die.scale.setScalar(die.scale.x + (size - die.scale.x) * k);
   });
 
-  const h = 0.311;
+  const top = state === "chosen" ? "#ffc65c" : "#fffaf0";
+  const bodyTop = DIE.body - DIE.band;
+  const radius = DIE.half * Math.SQRT2;
   return (
     <group
       ref={ref}
-      position={[home.x + (index - 1.5) * 0.92, home.y, home.z]}
+      position={[x, home.y, home.z]}
       onClick={(e: ThreeEvent<MouseEvent>) => {
         e.stopPropagation();
         if (pickable && state !== "gone") onPick();
       }}
     >
-      <mesh castShadow>
-        <boxGeometry args={[0.62, 0.62, 0.62]} />
-        <meshStandardMaterial color={state === "chosen" ? "#f79c04" : "#fffaf0"} roughness={0.45} />
-      </mesh>
-      <Pips value={1} position={[0, h, 0]} rotation={[-Math.PI / 2, 0, 0]} />
-      <Pips value={6} position={[0, -h, 0]} rotation={[Math.PI / 2, 0, 0]} />
-      <Pips value={2} position={[0, 0, h]} rotation={[0, 0, 0]} />
-      <Pips value={5} position={[0, 0, -h]} rotation={[0, Math.PI, 0]} />
-      <Pips value={3} position={[h, 0, 0]} rotation={[0, Math.PI / 2, 0]} />
-      <Pips value={4} position={[-h, 0, 0]} rotation={[0, -Math.PI / 2, 0]} />
+      <group rotation={[-Math.PI / 2, 0, 0]}>
+        <group ref={spin}>
+          <mesh castShadow position={[0, DIE.band / 2, 0]}>
+            <boxGeometry args={[DIE.half * 2, bodyTop, DIE.half * 2]} />
+            <meshStandardMaterial color={top} roughness={0.6} />
+          </mesh>
+          <mesh castShadow position={[0, DIE.body / 2 + DIE.tip / 2, 0]} rotation={[0, Math.PI / 4, 0]}>
+            <coneGeometry args={[radius, DIE.tip, 4]} />
+            <meshStandardMaterial color={top} roughness={0.6} flatShading />
+          </mesh>
+          <mesh castShadow position={[0, -bodyTop / 2, 0]}>
+            <boxGeometry args={[DIE.half * 2, DIE.band, DIE.half * 2]} />
+            <meshStandardMaterial color="#0a97dc" roughness={0.6} />
+          </mesh>
+          <mesh castShadow position={[0, -DIE.body / 2 - DIE.tip / 2, 0]} rotation={[Math.PI, Math.PI / 4, 0]}>
+            <coneGeometry args={[radius, DIE.tip, 4]} />
+            <meshStandardMaterial color="#0a97dc" roughness={0.6} flatShading />
+          </mesh>
+          {DIE_FACES.map((v, face) => (
+            <DieNumber key={face} value={v} face={face} />
+          ))}
+        </group>
+      </group>
     </group>
   );
 }
 
-function Creature({ shoal }: { shoal: Shoal }) {
+function Creature({ fish }: { fish: Fish }) {
   const ref = useRef<THREE.Group>(null);
   const age = useRef(0);
   const reduced = useReducedMotion();
-  const { color, shape } = shoal.creature;
+  const { color, shape, kind } = fish;
   const body: [number, number, number] =
     shape === "round" ? [0.62, 0.52, 0.5] : shape === "long" ? [1.05, 0.24, 0.24] : [0.78, 0.32, 0.26];
 
@@ -131,8 +164,8 @@ function Creature({ shoal }: { shoal: Shoal }) {
     if (!ref.current) return;
     age.current += delta;
     const grow = reduced ? 1 : Math.min(1, age.current / 0.45);
-    ref.current.scale.setScalar(grow * 0.95);
-    ref.current.position.y = 0.55 + grow * 0.65 + (reduced ? 0 : Math.sin(state.clock.elapsedTime * 2) * 0.07);
+    ref.current.scale.setScalar(grow * 0.52);
+    ref.current.position.y = 0.35 + grow * 0.35 + (reduced ? 0 : Math.sin(state.clock.elapsedTime * 2) * 0.07);
     ref.current.rotation.y = reduced ? 0.35 : 0.35 + Math.sin(state.clock.elapsedTime * 0.9) * 0.35;
   });
 
@@ -140,8 +173,10 @@ function Creature({ shoal }: { shoal: Shoal }) {
     [body[0] * 0.62, body[1] * 0.35, body[2] * 0.72],
     [body[0] * 0.62, body[1] * 0.35, -body[2] * 0.72],
   ];
+  // Foul fish have an eye more than they should.
+  if (kind === "foul") eyes.push([body[0] * 0.3, body[1] * 0.62, body[2] * 0.62]);
   return (
-    <group ref={ref} scale={0.001}>
+    <group ref={ref} position={[0, 0.35, 0.22]} scale={0.001}>
       <mesh scale={body} castShadow>
         <icosahedronGeometry args={[1, 1]} />
         <meshStandardMaterial color={color} flatShading roughness={0.6} />
@@ -160,7 +195,7 @@ function Creature({ shoal }: { shoal: Shoal }) {
             <sphereGeometry args={[0.1, 12, 12]} />
             <meshStandardMaterial color="#ffffff" />
           </mesh>
-          <mesh position={[0.05, 0, i === 0 ? 0.06 : -0.06]}>
+          <mesh position={[0.05, 0, i === 1 ? -0.06 : 0.06]}>
             <sphereGeometry args={[0.055, 10, 10]} />
             <meshStandardMaterial color="#0d151c" />
           </mesh>
@@ -170,33 +205,94 @@ function Creature({ shoal }: { shoal: Shoal }) {
   );
 }
 
-const SHADOW_SCALE = { small: 0.45, medium: 0.7, large: 1 };
+const CARD = { w: 1.22, h: 1.62 };
+const SEA_INK = [
+  ["#5cc4e0", "#2a93bd"],
+  ["#2b83b3", "#14557f"],
+  ["#164a72", "#07243c"],
+];
+/** Small shadows hide behind the numeral, medium ones nearly fill the card, large ones run off it. */
+const SHADOW_WIDTH: Record<Size, number> = { small: 0.42, medium: 0.86, large: 1.45 };
 
-function FishShadow({ size }: { size: number }) {
-  const shape = useMemo(() => {
-    const s = new THREE.Shape();
-    s.moveTo(-0.62, 0.3);
-    s.lineTo(-0.36, 0);
-    s.lineTo(-0.62, -0.3);
-    s.quadraticCurveTo(-0.45, -0.12, -0.28, -0.08);
-    s.quadraticCurveTo(0.2, -0.42, 0.62, 0);
-    s.quadraticCurveTo(0.2, 0.42, -0.28, 0.08);
-    s.quadraticCurveTo(-0.45, 0.12, -0.62, 0.3);
-    return s;
-  }, []);
-  return (
-    <mesh rotation={[-Math.PI / 2, 0, 0]} scale={size}>
-      <shapeGeometry args={[shape]} />
-      <meshBasicMaterial color="#04263a" />
-    </mesh>
-  );
+function drawBack(ctx: CanvasRenderingContext2D, w: number, h: number, depth: Depth, size: Size) {
+  const [light, dark] = SEA_INK[depth];
+  const sea = ctx.createLinearGradient(0, 0, 0, h);
+  sea.addColorStop(0, light);
+  sea.addColorStop(1, dark);
+  ctx.fillStyle = sea;
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = "rgba(255,255,255,.22)";
+  ctx.lineWidth = 4;
+  for (let y = 34; y < h; y += 44) {
+    ctx.beginPath();
+    for (let x = -20; x <= w + 20; x += 8) ctx.lineTo(x, y + Math.sin(x / 26 + y) * 6);
+    ctx.stroke();
+  }
+  const s = (w * SHADOW_WIDTH[size]) / 124;
+  ctx.save();
+  ctx.translate(w / 2, h / 2);
+  ctx.scale(s, s);
+  ctx.fillStyle = "rgba(2,22,36,.82)";
+  ctx.fill(new Path2D(FISH_PATH));
+  ctx.restore();
+  ctx.fillStyle = "#ffffff";
+  ctx.font = '800 120px "Baloo 2", sans-serif';
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(String(depth + 1), w / 2, h / 2 + 10);
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 6;
+  ctx.strokeRect(12, 12, w - 24, h - 24);
 }
 
-function Pile({ shoal, x, active, flipped, onFlip }: { shoal: Shoal; x: number; active: boolean; flipped: boolean; onFlip: () => void }) {
+function drawFront(ctx: CanvasRenderingContext2D, w: number, h: number, fish: Fish) {
+  const ink = fish.kind === "foul" ? "#3f6b1c" : "#0668a0";
+  ctx.fillStyle = "#fff8e6";
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = ink;
+  ctx.lineWidth = 16;
+  ctx.strokeRect(8, 8, w - 16, h - 16);
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  const badge = (x: number, value: number, bg: string, color: string) => {
+    ctx.fillStyle = bg;
+    ctx.beginPath();
+    ctx.arc(x, 52, 32, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = color;
+    ctx.font = '800 48px "Baloo 2", sans-serif';
+    ctx.fillText(String(value), x, 56);
+  };
+  badge(52, fish.worth, "#f79c04", "#2b1a00");
+  badge(w - 52, fish.difficulty, ink, "#ffffff");
+  ctx.fillStyle = "#1f2d3a";
+  ctx.font = '800 30px "Baloo 2", sans-serif';
+  fish.name.split(" ").forEach((word, i, all) => ctx.fillText(word, w / 2, h - 58 - (all.length - 1 - i) * 30));
+  ctx.fillStyle = ink;
+  ctx.font = '700 22px "Nunito", sans-serif';
+  ctx.fillText(fish.kind === "foul" ? "Foul" : "Fair", w / 2, h - 30);
+}
+
+function Pile({
+  fish,
+  depth,
+  x,
+  active,
+  flipped,
+  onFlip,
+}: {
+  fish: Fish;
+  depth: Depth;
+  x: number;
+  active: boolean;
+  flipped: boolean;
+  onFlip: () => void;
+}) {
   const card = useRef<THREE.Group>(null);
-  const ring = useRef<THREE.Mesh>(null);
   const [hover, setHover] = useState(false);
   const reduced = useReducedMotion();
+  const back = useDrawing(256, 340, (c, w, h) => drawBack(c, w, h, depth, fish.size), `${depth}${fish.size}`);
+  const front = useDrawing(256, 340, (c, w, h) => drawFront(c, w, h, fish), fish.name);
 
   useEffect(() => {
     document.body.style.cursor = hover && active ? "pointer" : "";
@@ -205,16 +301,12 @@ function Pile({ shoal, x, active, flipped, onFlip }: { shoal: Shoal; x: number; 
     };
   }, [hover, active]);
 
-  useFrame((state, delta) => {
-    if (card.current) {
-      const goal = flipped ? Math.PI : 0;
-      card.current.rotation.x += (goal - card.current.rotation.x) * ease(delta, 7, reduced);
-      const lift = Math.sin(card.current.rotation.x) * 0.9 + (hover && active ? 0.12 : 0);
-      card.current.position.y += (0.36 + lift - card.current.position.y) * ease(delta, 14, reduced);
-    }
-    if (ring.current && !reduced) {
-      ring.current.scale.setScalar(1 + Math.sin(state.clock.elapsedTime * 3.2) * 0.035);
-    }
+  useFrame((_, delta) => {
+    if (!card.current) return;
+    const goal = flipped ? Math.PI : 0;
+    card.current.rotation.x += (goal - card.current.rotation.x) * ease(delta, 7, reduced);
+    const lift = Math.sin(card.current.rotation.x) * 0.95 + (hover && active ? 0.14 : 0);
+    card.current.position.y += (0.36 + lift - card.current.position.y) * ease(delta, 14, reduced);
   });
 
   return (
@@ -230,75 +322,95 @@ function Pile({ shoal, x, active, flipped, onFlip }: { shoal: Shoal; x: number; 
       }}
       onPointerOut={() => setHover(false)}
     >
-      {[0.06, 0.14, 0.22].map((y, i) => (
-        <mesh key={y} position={[i * 0.02, y, 0]} castShadow receiveShadow>
-          <boxGeometry args={[1.5, 0.06, 1.15]} />
-          <meshStandardMaterial color="#e9dcc0" />
-        </mesh>
-      ))}
+      <mesh position={[0.02, 0.16, 0]} castShadow receiveShadow>
+        <boxGeometry args={[CARD.w, 0.3, CARD.h]} />
+        <meshStandardMaterial color="#e9dcc0" />
+      </mesh>
       <group ref={card} position={[0, 0.36, 0]}>
         <mesh castShadow>
-          <boxGeometry args={[1.5, 0.05, 1.15]} />
-          <meshStandardMaterial color="#9fdcf0" />
+          <boxGeometry args={[CARD.w, 0.03, CARD.h]} />
+          <meshStandardMaterial color="#fff8e6" />
         </mesh>
-        <group position={[0, 0.03, 0]}>
-          <FishShadow size={SHADOW_SCALE[shoal.shadow]} />
-        </group>
-        <mesh position={[0, -0.028, 0]} rotation={[Math.PI / 2, 0, 0]}>
-          <planeGeometry args={[1.36, 1.01]} />
-          <meshStandardMaterial color="#fff3d6" />
+        <mesh position={[0, 0.017, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[CARD.w, CARD.h]} />
+          <meshStandardMaterial map={back} roughness={0.7} />
+        </mesh>
+        <mesh position={[0, -0.017, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[CARD.w, CARD.h]} />
+          <meshStandardMaterial map={front} roughness={0.7} />
         </mesh>
       </group>
       {active && (
-        <mesh ref={ring} position={[0, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-          <planeGeometry args={[1.82, 1.46]} />
+        <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[CARD.w + 0.24, CARD.h + 0.24]} />
           <meshBasicMaterial color="#f79c04" />
         </mesh>
       )}
-      {flipped && <Creature shoal={shoal} />}
+      {flipped && <Creature fish={fish} />}
     </group>
   );
 }
 
-function Boat({ depth }: { depth: Depth }) {
-  const ref = useRef<THREE.Group>(null);
-  const line = useRef<THREE.Mesh>(null);
+/** Six slots, one per madness level, with a cube that slides as regrets come in. */
+function MadnessTrack({ home, regrets }: { home: THREE.Vector3; regrets: number }) {
+  const cube = useRef<THREE.Mesh>(null);
   const reduced = useReducedMotion();
-  useFrame((state, delta) => {
-    if (ref.current && !reduced) {
-      ref.current.rotation.z = Math.sin(state.clock.elapsedTime * 1.3) * 0.05;
-      ref.current.position.y = 0.42 + Math.sin(state.clock.elapsedTime * 1.7) * 0.05;
-    }
-    if (line.current) {
-      const length = 0.5 + depth * 0.9;
-      line.current.scale.y += (length - line.current.scale.y) * ease(delta, 4, reduced);
-      line.current.position.y = 1.15 - line.current.scale.y / 2;
-    }
+  const slot = (i: number) => (i - (MADNESS.length - 1) / 2) * 0.34;
+  const goal = slot(madnessTier(regrets));
+  useFrame((_, delta) => {
+    if (cube.current) cube.current.position.x += (goal - cube.current.position.x) * ease(delta, 3, reduced);
   });
   return (
-    <group ref={ref} position={[0, 0.42, -1.95]}>
-      <mesh castShadow scale={[1, 0.45, 0.5]} rotation={[0, 0, 0]}>
-        <cylinderGeometry args={[1, 0.62, 1, 8]} />
-        <meshStandardMaterial color="#c4452d" flatShading />
+    <group position={[TRACK_X, home.y - DIE.half, home.z]}>
+      {MADNESS.map((m, i) => (
+        <mesh key={m.label} position={[slot(i), 0.03, 0]} receiveShadow>
+          <boxGeometry args={[0.3, 0.06, 0.62]} />
+          <meshStandardMaterial color={["#e9b0a4", "#e08f80", "#d56d5b", "#c4452d", "#9c2f1c", "#6f1d10"][i]} />
+        </mesh>
+      ))}
+      <mesh ref={cube} position={[slot(0), 0.18, 0]} castShadow>
+        <boxGeometry args={[0.24, 0.24, 0.24]} />
+        <meshStandardMaterial color="#0a97dc" roughness={0.6} />
       </mesh>
-      <mesh position={[0, 0.24, 0]} scale={[0.94, 0.06, 0.45]}>
-        <cylinderGeometry args={[1, 1, 1, 8]} />
-        <meshStandardMaterial color="#f1dfb8" flatShading />
+    </group>
+  );
+}
+
+/** A flat wooden boat piece that stands on the board and slides down with your line. */
+function Boat({ depth }: { depth: Depth }) {
+  const ref = useRef<THREE.Group>(null);
+  const reduced = useReducedMotion();
+  const hull = useMemo(() => {
+    const s = new THREE.Shape();
+    s.moveTo(-0.62, 0.34);
+    s.lineTo(-0.5, 0);
+    s.lineTo(0.42, 0);
+    s.lineTo(0.78, 0.44);
+    s.lineTo(0.05, 0.34);
+    s.lineTo(0.05, 0.86);
+    s.lineTo(-0.5, 0.86);
+    s.lineTo(-0.5, 0.34);
+    s.closePath();
+    return new THREE.ExtrudeGeometry(s, { depth: 0.2, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 2 });
+  }, []);
+  useEffect(() => () => hull.dispose(), [hull]);
+  useFrame((_, delta) => {
+    if (!ref.current) return;
+    const k = ease(delta, 4, reduced);
+    ref.current.position.y += (TIERS[depth].y + 0.03 - ref.current.position.y) * k;
+    ref.current.position.z += (TIERS[depth].z - 1.32 - ref.current.position.z) * k;
+  });
+  return (
+    <group ref={ref} position={[-1.05, 0.03, -1.32]}>
+      <mesh geometry={hull} castShadow>
+        <meshStandardMaterial color="#0a97dc" roughness={0.6} />
       </mesh>
-      <mesh position={[-0.35, 0.5, 0]} castShadow>
-        <boxGeometry args={[0.5, 0.5, 0.42]} />
-        <meshStandardMaterial color="#fffaf0" />
+      <mesh position={[-0.22, 0.6, 0.235]}>
+        <ringGeometry args={[0.07, 0.13, 20]} />
+        <meshBasicMaterial color="#ffffff" />
       </mesh>
-      <mesh position={[-0.35, 0.8, 0]} castShadow>
-        <boxGeometry args={[0.62, 0.1, 0.54]} />
-        <meshStandardMaterial color="#0668a0" />
-      </mesh>
-      <mesh position={[0.72, 0.75, 0]} rotation={[0, 0, -0.75]}>
-        <cylinderGeometry args={[0.025, 0.035, 1.2, 6]} />
-        <meshStandardMaterial color="#5b3a1e" />
-      </mesh>
-      <mesh ref={line} position={[1.13, 0.9, 0]} scale={[1, 0.5, 1]}>
-        <cylinderGeometry args={[0.012, 0.012, 1, 4]} />
+      <mesh position={[0.02, 0.2, 0.235]}>
+        <planeGeometry args={[0.86, 0.05]} />
         <meshBasicMaterial color="#ffffff" />
       </mesh>
     </group>
@@ -331,9 +443,8 @@ function CameraRig({ depth }: { depth: Depth }) {
 
 function Table({ turn, dispatch }: { turn: Turn; dispatch: (a: Action) => void }) {
   const tier = TIERS[turn.depth];
-  const home = useMemo(() => new THREE.Vector3(TRAY.x, tier.y + 0.42, tier.z + TRAY.z), [tier]);
+  const home = useMemo(() => new THREE.Vector3(DICE_X, tier.y + 0.42, tier.z + 2.2), [tier]);
   const rolled = turn.phase !== "intro" && turn.phase !== "roll";
-  const creature = target(turn);
 
   return (
     <>
@@ -357,22 +468,24 @@ function Table({ turn, dispatch }: { turn: Turn; dispatch: (a: Action) => void }
             <boxGeometry args={[7, 0.9, depth === 0 ? 4.3 : 3.1]} />
             <meshStandardMaterial color={t.color} roughness={0.35} flatShading />
           </mesh>
-          {SEA[depth as Depth].map((shoal, i) => (
+          {turn.sea[depth as Depth].map((fish, i) => (
             <Pile
               key={i}
-              shoal={shoal}
+              fish={fish}
+              depth={depth as Depth}
               x={PILE_X[i]}
-              active={turn.phase === "choose" && depth === turn.depth}
-              flipped={creature === shoal && turn.result !== "escaped"}
-              onFlip={() => dispatch({ type: "flip", shoal: i })}
+              active={turn.phase === "choose" && depth <= turn.depth}
+              flipped={turn.hook?.depth === depth && turn.hook.shoal === i}
+              onFlip={() => dispatch({ type: "flip", depth: depth as Depth, shoal: i })}
             />
           ))}
         </group>
       ))}
-      <mesh position={[home.x, home.y - 0.37, home.z]} receiveShadow castShadow>
-        <boxGeometry args={[4.1, 0.14, 1.05]} />
+      <mesh position={[0, home.y - DIE.half - 0.07, home.z]} receiveShadow castShadow>
+        <boxGeometry args={[5.1, 0.14, 1.45]} />
         <meshStandardMaterial color="#8a5a33" />
       </mesh>
+      <MadnessTrack home={home} regrets={turn.regrets.length} />
       {turn.dice.map((d, i) => (
         <DieMesh
           key={d.id}
