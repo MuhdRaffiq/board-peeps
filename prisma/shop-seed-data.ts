@@ -11,6 +11,7 @@ export interface ProductSeed {
   verdict?: string;
   review?: string;
   goodFor?: string;
+  skipIf?: string;
   complexityScore?: number;
   cinemaScore?: number;
   imageUrl?: string;
@@ -18,8 +19,8 @@ export interface ProductSeed {
   hasPreview?: boolean;
 }
 
-// Review text comes from Raffiq's own Instagram captions, lightly trimmed of
-// hashtags and emoji. Do not pad it out with opinions nobody at Board Peeps
+// Hegemony's review is written from Raffiq's own notes and approved by Raffiq. The
+// others are Raffiq's Instagram captions, lightly trimmed of hashtags and emoji. Do not pad it out with opinions nobody at Board Peeps
 // has given. Prices and stock are Meeples' normal shelf prices on 31 Dec 2026.
 export const PRODUCTS: ProductSeed[] = [
   {
@@ -29,10 +30,16 @@ export const PRODUCTS: ProductSeed[] = [
     priceRM: 519,
     complexity: "Heavy",
     players: "2–4",
-    playTime: "3 hours",
+    playTime: "3 hours, longer for a first game",
     verdict: "Best board game for me in 2025!",
     review:
-      "This board game allows you to run a fictional country on your tabletop. Will you lead your people to victory?",
+      "What I love is how different each class feels, and how well the mechanics fit the theme. The working and middle classes place workers. The capitalist builds an engine. The state has its own challenges to deal with. Then come the elections, with secret bidding and cubes drawn from a bag, which captures how unpredictable a real election is.\n\nMy favourite moment: I was the capitalist, and everyone ganged up to push my taxes high. I talked the middle class into seeing how unfair that was, and they switched to my side at election time. The draw was 3 red cubes, 1 blue and 1 yellow, so we were losing. We spent every purple cube we had and overturned the result. One round later I took my biggest revenue of the game, and an offshore shell company card helped me turn it into the most victory points at the table.\n\nIt isn't perfect. The capitalist is an easy scapegoat, but can also run away with the win if nobody controls them in the elections. The state felt like it had less to do than the other classes. And the comebacks can be a bit predictable, which is why it gets 3 for cinema.\n\nPlan a full day for your first game. Ours took more than 6 hours with 4 players.",
+    goodFor:
+      "Negotiating and changing sides\nEvery player having a different role\nMechanics that match the theme",
+    skipIf:
+      "You prefer to focus on your own board\nYou don't want to follow what everyone else is planning\nYou don't enjoy negotiating",
+    complexityScore: 4,
+    cinemaScore: 3,
     imageUrl: "/uploads/games/hegemony.jpg",
     instagramUrl: "https://www.instagram.com/p/DSZJzuMEfjN/",
   },
