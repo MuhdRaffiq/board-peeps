@@ -15,7 +15,7 @@ const HERO = ["top-[2%] left-[2%] z-10 w-[52%] rotate-[-5deg]", "right-[2%] bott
 const STEPS = [
   { title: "Request a game", text: "Tell us which game and where you are. Nothing to pay yet." },
   { title: "We check stock", text: "We confirm our supplier has it and send you the final price." },
-  { title: "Pay, then play", text: "Once you say yes and pay, we order it in for you." },
+  { title: "Pay, then play", text: "Once you pay, we order it in. When it arrives, we teach you the rules over WhatsApp." },
 ];
 
 export default async function HomePage() {

@@ -64,4 +64,7 @@ export function requestWhatsAppUrl(input: {
 // suppliers' published shipping terms; the confirmed quote always wins.
 export const DELIVERY_COST =
   "Usually free in West Malaysia. Sabah and Sarawak may cost extra. We tell you the exact amount before you pay.";
+// What buyers get here that they don't get from the supplier.
+export const RULES_LESSON =
+  "When your game arrives, message us and we'll teach you the rules over WhatsApp. It's free with every game you buy from us.";
 export const DELIVERY_TIME = "Usually within a week of paying. We give you an estimated date with the final price.";

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { DELIVERY_COST, DELIVERY_TIME } from "@/lib/shop";
+import { DELIVERY_COST, DELIVERY_TIME, RULES_LESSON } from "@/lib/shop";
 
 export const metadata = {
   title: "How it works",
@@ -18,6 +18,10 @@ const SECTIONS = [
   {
     title: "Delivery",
     text: `${DELIVERY_COST} ${DELIVERY_TIME}`,
+  },
+  {
+    title: "Free rules lesson",
+    text: RULES_LESSON,
   },
   {
     title: "If it sells out",

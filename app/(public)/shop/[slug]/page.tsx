@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProduct } from "@/lib/get-products";
 import { canSeePreview } from "@/lib/preview-access";
-import { DELIVERY_COST, DELIVERY_TIME, lines } from "@/lib/shop";
+import { DELIVERY_COST, DELIVERY_TIME, RULES_LESSON, lines } from "@/lib/shop";
 import { GameBox } from "@/components/shop/GameBox";
 import { AvailabilityTag, Score } from "@/components/shop/bits";
 import { RequestForm } from "@/components/shop/RequestForm";
@@ -86,6 +86,12 @@ export default async function GamePage({ params }: Props) {
                   {buying ? "estimate, before delivery" : "last price we saw"}
                 </span>
               </p>
+            )}
+            {buying && (
+              <div className="bg-blue-tint mt-5 max-w-[46ch] rounded-[14px] px-4 py-3">
+                <p className="font-black">Free rules lesson</p>
+                <p className="font-semibold">{RULES_LESSON}</p>
+              </div>
             )}
             <div className="mt-6 flex flex-wrap gap-3">
               <a
